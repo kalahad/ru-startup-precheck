@@ -23,10 +23,13 @@ button,input{font:inherit;color:inherit}a{color:var(--link)}
 #cam,#crane{transition:transform .5s}
 main{padding:clamp(20px,9vh,88px) clamp(16px,5vw,72px) 32px;display:flex;flex-direction:column;justify-content:flex-start;max-width:760px;width:100%}
 @media(max-width:760px){.app{display:block}.scene{position:relative;height:210px}main{padding-top:18px}}
+.gs0{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:18px;color:var(--mute);font-size:14.5px}.gs0 .gm{min-height:44px;padding:8px 18px;border:2px solid var(--line);border-radius:10px;background:none;color:var(--ink);font-weight:600;text-decoration:none;cursor:pointer}
+dialog{width:min(440px,calc(100vw - 32px));border:0;border-radius:16px;padding:24px;background:var(--bg);color:var(--ink);box-shadow:0 12px 40px #0006}dialog::backdrop{background:#0a1430b3}dialog p{margin:10px 0 0}dialog a.go{display:inline-flex;align-items:center;margin-top:18px;text-decoration:none}dialog form{margin-top:10px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<dialog id="gd" aria-label="สถานะเกมบทเรียน"></dialog>
 <div class="app">
 <div class="scene" id="scene" role="img" aria-label="ภาพผลงานที่เพิ่มขึ้นตามจำนวนข้อที่ตอบ"><svg id="svg" preserveAspectRatio="xMidYMax slice"></svg></div>
 <style>
@@ -144,7 +147,7 @@ const STY=[{s:3,x:'เปิดรับสิ่งใหม่',t:['ชอบ�
 const LINK_ONLY=location.hostname.endsWith('github.io');
 const CO={
 gnr1007:{no:0,id:'GNR1007',n:'การโปรแกรมคอมพิวเตอร์สำหรับวิศวกร',g:'สร้างตึกของฉัน',u:'ตึกสูงขึ้น 1 ชั้น',st:['ตอกเสาเข็ม','ขึ้นโครงสร้าง','รวมทีมช่าง','ตกแต่งภายใน'],sc:'tower',
- exp:'เคยเขียนโปรแกรมมาก่อนไหม',exa:['ยังไม่เคยเลย','เคยลองนิดหน่อย','เขียนเองได้'],exl:'เคยเขียนโปรแกรม',w:[.2,.1,.2,.25,.1],url:'https://kalahad.github.io/gnr1007-learning-games/',
+ exp:'เคยเขียนโปรแกรมมาก่อนไหม',exa:['ยังไม่เคยเลย','เคยลองนิดหน่อย','เขียนเองได้'],exl:'เคยเขียนโปรแกรม',w:[.2,.1,.2,.25,.1],url:'https://kalahad.github.io/gnr1007/',off:'ไซต์งานนี้กำลังเตรียมพื้นที่',
  tip:{'ตรรกะ':'ฝึกคิดเงื่อนไข “ถ้า...แล้ว...” ก่อนเริ่มเรื่อง if-else','คำนวณ':'ทบทวนการแปลงหน่วยและลำดับการคำนวณ','อ่านผังงาน':'ลองไล่ผังงานด้วยนิ้วทีละกล่อง','อ่านโค้ด':'ฝึกจดค่าตัวแปรลงกระดาษทีละบรรทัด','ใช้คอม':'ฝึกจัดโฟลเดอร์และทำสำเนาไฟล์ก่อนเริ่มเรียน'},
  hard:[{s:1,x:'ตรรกะ',k:[
  ['“ถ้าฝนตก งานเทคอนกรีตจะเลื่อน” วันนี้งานไม่เลื่อน แปลว่าอะไร',['วันนี้ฝนไม่ตก','วันนี้ฝนตก','วันนี้ฝนตกแค่บางช่วง','พรุ่งนี้ฝนจะตก']],
@@ -167,7 +170,7 @@ gnr1007:{no:0,id:'GNR1007',n:'การโปรแกรมคอมพิว�
  ['ได้ไฟล์โครงงานเป็น .zip อยากแก้ไฟล์ข้างใน ควรทำอะไรก่อน',['แตกไฟล์ลงโฟลเดอร์ก่อน','เปลี่ยนนามสกุลเป็น .docx','เปิดใน zip แล้วแก้เลย','ส่งต่อให้ตัวเองทางอีเมล']],
  ['อยากให้เพื่อนทั้งกลุ่มแก้รายงานไฟล์เดียวกันบน Google Drive ควรทำอย่างไร',['แชร์ไฟล์ และให้สิทธิ์แก้ไข','ส่งสำเนาให้คนละไฟล์','ถ่ายภาพหน้าจอส่งในกลุ่ม','บอกรหัสผ่านบัญชีของเรา']]]}]},
 gnr2022:{no:1,id:'GNR2022',n:'อิเล็กทรอนิกส์พื้นฐาน',g:'สร้างแผงวงจรของฉัน',u:'ได้อุปกรณ์เพิ่ม 1 ชิ้น',st:['เตรียมแผ่นวงจร','วางอุปกรณ์','เชื่อมสัญญาณ','เปิดเครื่อง'],sc:'pcb',
- exp:'เคยต่อวงจรไฟฟ้ามาก่อนไหม',exa:['ยังไม่เคยเลย','เคยลองนิดหน่อย','ต่อเองได้'],exl:'เคยต่อวงจร',w:[.17,.17,.17,.17,.17],url:'https://kalahad.github.io/gnr2022-electronic-quest/',
+ exp:'เคยต่อวงจรไฟฟ้ามาก่อนไหม',exa:['ยังไม่เคยเลย','เคยลองนิดหน่อย','ต่อเองได้'],exl:'เคยต่อวงจร',w:[.17,.17,.17,.17,.17],url:'https://kalahad.github.io/gnr2022-electronic-quest/',off:'วงจรนี้รอจ่ายไฟอยู่',
  tip:{'กฎของโอห์ม':'ฝึกใช้ I = V ÷ R กับตัวเลขง่ายๆ','แปลงหน่วย':'ฝึกแปลง µA, mA และ A ให้คล่อง','อ่านวงจร':'ลองใช้นิ้วไล่ทางกระแสให้ครบวง','ปลอดภัย':'จำให้ขึ้นใจ ตัดไฟก่อนแตะวงจรเสมอ','คิดระบบ':'มองของรอบตัวเป็น รับเข้า ประมวลผล ส่งออก'},
  hard:[{s:1,x:'กฎของโอห์ม',k:[['แบตเตอรี่ 9 V ต่อกับตัวต้านทาน 3 Ω กระแสไหลเท่าไร',['3 A','0.33 A','6 A','27 A']],
  ['แหล่งจ่าย 12 V ต่อกับตัวต้านทาน 6 Ω กระแสไหลเท่าไร',['2 A','0.5 A','18 A','72 A']],
@@ -185,7 +188,7 @@ gnr2022:{no:1,id:'GNR2022',n:'อิเล็กทรอนิกส์พื�
  ['พัดลมเปิดเองเมื่อร้อน ส่วนไหนทำหน้าที่รับข้อมูลเข้า',['เซนเซอร์อุณหภูมิ','ใบพัด','ตัวเทียบอุณหภูมิ','ขาตั้ง']],
  ['ประตูเปิดเองเมื่อคนเดินมา ส่วนไหนทำหน้าที่รับข้อมูลเข้า',['เซนเซอร์ตรวจจับคน','มอเตอร์','ตัวสั่งเปิดปิด','บานประตู']]]}]},
 cpe2422:{no:2,id:'CPE2422',n:'อิเล็กทรอนิกส์วิศวกรรม',g:'สร้างบ้านอัจฉริยะของฉัน',u:'ห้องสว่างขึ้น 1 ห้อง',st:['เตรียมบ้าน','ติดตั้งระบบ','เชื่อมทีม','แต่งห้อง'],sc:'home',
- exp:'เคยต่อบอร์ดหรือเขียนโค้ดมาก่อนไหม',exa:['ยังไม่เคยเลย','เคยลองนิดหน่อย','ทำเองได้'],exl:'เคยใช้บอร์ดหรือเขียนโค้ด',w:[.17,.17,.17,.17,.17],url:'',
+ exp:'เคยต่อบอร์ดหรือเขียนโค้ดมาก่อนไหม',exa:['ยังไม่เคยเลย','เคยลองนิดหน่อย','ทำเองได้'],exl:'เคยใช้บอร์ดหรือเขียนโค้ด',w:[.17,.17,.17,.17,.17],url:'https://kalahad.github.io/cpe2422-iot-maker-quest/',off:'บ้านหลังนี้รอเปิดสวิตช์',
  tip:{'ต่อสาย':'ทำความรู้จักขา VCC, GND และขาสัญญาณ','ไฟเลี้ยง':'ฝึกรวมกระแสของอุปกรณ์ทุกตัวก่อนเลือกแหล่งจ่าย','อ่านเซนเซอร์':'ฝึกเทียบค่าที่อ่านได้กับค่าต่ำสุดและสูงสุด','หาบั๊ก':'อ่านเงื่อนไขเป็นภาษาไทยทีละบรรทัด','ไล่ปัญหา':'เริ่มตรวจจากไฟ สาย แล้วจึงไปที่โค้ด'},
  hard:[{s:1,x:'ต่อสาย',k:[['เซนเซอร์มีขา VCC, GND และ OUT ขาไหนส่งค่าที่วัดได้ให้บอร์ด',['OUT','VCC','GND','ทั้งสามขา']],
  ['ขา OUT ของเซนเซอร์ควรต่อกับอะไรบนบอร์ด',['ขาอ่านสัญญาณ','ขาจ่ายไฟ','ขา GND','ขาใดก็ได้ที่ว่าง']],
@@ -322,7 +325,7 @@ function draw(f=1){lock=0;scene(S.A.filter(Boolean).length);const v=$('v');docum
  document.body.classList.toggle('pick',S.v==='pick');
  if(S.v==='pick'&&LINK_ONLY){v.innerHTML='<h1>รู้จักตัวเองก่อนเรียน</h1><p class="lead">กรุณาเปิดจากลิงก์ของวิชาที่อาจารย์ผู้สอนส่งให้ ถ้ายังไม่ได้รับลิงก์ โปรดสอบถามอาจารย์ผู้สอน</p>';return}
  if(S.v==='pick'){v.innerHTML=`<h1>รู้จักตัวเองก่อนเรียน</h1><p class="lead">เลือกวิชาที่คุณกำลังจะเรียน แล้วตอบ 20 ข้อสั้นๆ ใช้เวลาประมาณ 6 นาที</p><div class="o">${Object.entries(CO).map(([k,c])=>`<button type="button" data-c="${k}"><b>${c.id} ${c.n}</b><br>${c.g}</button>`).join('')}</div>`;return}
- if(S.v==='start')v.innerHTML=`<h1>${C.g}</h1><p class="lead">ตอบ 1 ข้อ ${C.u} ครบ 20 ข้อแล้วคุณจะรู้ว่าตัวเองเป็นผู้เรียนแบบไหนในวิชา ${C.id} ${C.n} ใช้เวลาประมาณ 6 นาที</p><label for="sid">รหัสนักศึกษา 10 หลัก</label><input id="sid" inputmode="numeric" maxlength="10" autocomplete="off"><p class="err" id="er" role="alert"></p><p class="s">ผลใช้เพื่อปรับการสอนและจัดกลุ่มทำงาน ไม่มีผลต่อเกรด เห็นได้เฉพาะคุณกับอาจารย์ผู้สอน และเลือกไม่ทำได้</p><button class="go" type="button" data-a="go">ยินยอมและเริ่มสร้าง</button><p class="s" style="margin:18px 0 6px">${SHEET_URL?'เมื่อตอบครบ ผลจะส่งให้อาจารย์ผู้สอนอัตโนมัติ':'หน้านี้ไม่ส่งคำตอบเอง ผลจะถึงอาจารย์เมื่อคุณส่ง “รหัสผล” ให้'}</p><div style="display:flex;flex-wrap:wrap;gap:0 24px"><button class="skip" type="button" data-a="demo" style="margin:0">ดูหน้ารายงานตัวอย่าง</button><button class="skip" type="button" data-a="lock" style="margin:0">สำหรับอาจารย์</button>${LINK_ONLY?'':'<button class="skip" type="button" data-a="pick" style="margin:0">เปลี่ยนวิชา</button>'}</div>`;
+ if(S.v==='start')v.innerHTML=`<h1>${C.g}</h1><p class="lead">ตอบ 1 ข้อ ${C.u} ครบ 20 ข้อแล้วคุณจะรู้ว่าตัวเองเป็นผู้เรียนแบบไหนในวิชา ${C.id} ${C.n} ใช้เวลาประมาณ 6 นาที</p><label for="sid">รหัสนักศึกษา 10 หลัก</label><input id="sid" inputmode="numeric" maxlength="10" autocomplete="off"><p class="err" id="er" role="alert"></p><p class="s">ผลใช้เพื่อปรับการสอนและจัดกลุ่มทำงาน ไม่มีผลต่อเกรด เห็นได้เฉพาะคุณกับอาจารย์ผู้สอน และเลือกไม่ทำได้</p><button class="go" type="button" data-a="go">ยินยอมและเริ่มสร้าง</button><div class="gs0">${gm()}<span>ทำแบบสำรวจแล้ว กลับมาเล่นได้จากตรงนี้</span></div><p class="s" style="margin:18px 0 6px">${SHEET_URL?'เมื่อตอบครบ ผลจะส่งให้อาจารย์ผู้สอนอัตโนมัติ':'หน้านี้ไม่ส่งคำตอบเอง ผลจะถึงอาจารย์เมื่อคุณส่ง “รหัสผล” ให้'}</p><div style="display:flex;flex-wrap:wrap;gap:0 24px"><button class="skip" type="button" data-a="demo" style="margin:0">ดูหน้ารายงานตัวอย่าง</button><button class="skip" type="button" data-a="lock" style="margin:0">สำหรับอาจารย์</button>${LINK_ONLY?'':'<button class="skip" type="button" data-a="pick" style="margin:0">เปลี่ยนวิชา</button>'}</div>`;
  else if(S.v==='q'){const q=Q[S.i],r=S.A[S.i]||S.d;
   v.innerHTML=`<div class="p"><button class="back" type="button" data-a="back">ย้อนกลับ</button><span>${C.st[q.s]} · ข้อ ${S.i+1} จาก ${N}</span></div><h2>${q.q}</h2>${q.h||''}<div class="${q.t?'two big':q.m||q.a.length>4?'two mm':'o'}">${q.a.map((l,i)=>opt(l,i,!!r&&(q.m?!!(r.o>>i&1):r.o===i))).join('')}</div>${q.m?`<button class="go" type="button" data-a="mok" style="margin-top:18px">${r&&r.o?'ต่อไป':'ยังนึกไม่ออก ต่อไป'}</button>`:''}${q.s===1?(r&&r.o!=null?`<div class="sure"><b>ข้อนี้คุณ...</b><div class="two"><button type="button" data-u="1" aria-pressed="${r.u===1}">มั่นใจ</button><button type="button" data-u="0" aria-pressed="${r.u===0}">เดา</button></div></div>`:`<button class="skip" type="button" data-a="skip">ยังไม่เคยเรียนเรื่องนี้ ข้ามไปก่อน</button>`):''}`}
  else if(S.v==='mid'){const s=Q[S.i].s,m=[['พร้อมเริ่มแล้ว','ต่อไปเป็นโจทย์สั้นๆ 5 ข้อ เดาได้ ข้ามได้ ขอแค่บอกตามจริง'],['ผ่านครึ่งทางแล้ว','นี่คือ hard skill ก่อนเรียนของคุณ ส่วนที่ยังแคบคือที่ว่างให้เติม'],['ใกล้เสร็จแล้ว','นี่คือ soft skill ของคุณ เหลืออีก 5 ข้อสุดท้าย แตะเร็วๆ ได้เลย']][s];
@@ -334,12 +337,27 @@ function draw(f=1){lock=0;scene(S.A.filter(Boolean).length);const v=$('v');docum
 <div class="rr"><figure><figcaption>Hard skill</figcaption>${mini(h,'Hard skill')}</figure><figure><figcaption>Soft skill</figcaption>${mini(f2,'Soft skill')}</figure></div>
 <dl class="fx" style="margin-block:0"><div><dt>จุดแข็ง</dt><dd>${best[1]>=60?best[0]:'ตอบตามจริงจนครบทุกข้อ'}</dd></div><div><dt>เติมก่อน</dt><dd>${low[1]<100?C.tip[low[0]]:'พร้อมแล้ว ลองโจทย์ที่ยากขึ้น'}</dd></div><div><dt>ภารกิจแรก</dt><dd>${X[2]}</dd></div></dl>
 <ul class="tr" aria-label="สไตล์ของคุณ">${Q.map((q,i)=>q.t?`<li>${q.t[S.A[i].o]}</li>`:'').join('')}</ul>
-<div class="ft">${SHEET_URL&&!S.demo?`<button type="button" class="pri" id="sb" data-a="send"></button>`:`<button type="button" class="pri" data-a="cc">คัดลอกรหัสผล</button>`}${C.url?`<a href="${C.url}" target="_blank" rel="noopener">เกมบทเรียน</a>`:`<button type="button" data-a="home">หน้าแรก</button>`}<button type="button" data-a="again">เล่นอีกรอบ</button><p><span class="k" id="sn">${SHEET_URL&&!S.demo?'รหัสผล':'ส่งรหัสผลให้อาจารย์'}</span> <b class="cd">${S.id}-${code9()}</b><span> · ผลนี้เป็นภาพคร่าวๆ ของวันนี้ ไม่ใช่ตัวตัดสิน</span></p></div></article>`;
+<div class="ft">${SHEET_URL&&!S.demo?`<button type="button" class="pri" id="sb" data-a="send"></button>`:`<button type="button" class="pri" data-a="cc">คัดลอกรหัสผล</button>`}${gm()}<button type="button" data-a="again">เล่นอีกรอบ</button><p><span class="k" id="sn">${SHEET_URL&&!S.demo?'รหัสผล':'ส่งรหัสผลให้อาจารย์'}</span> <b class="cd">${S.id}-${code9()}</b><span> · ผลนี้เป็นภาพคร่าวๆ ของวันนี้ ไม่ใช่ตัวตัดสิน</span></p></div></article>`;
 }
  fit();if(S.v==='end')note();if(f){v.focus({preventScroll:true});scrollTo(0,0)}}
 const adv=()=>{S.d=null;if(S.i===N-1)S.v='end',S.done=1,S.t=Date.now();else if(END.includes(S.i))S.v='mid';else S.i++;draw();if(S.v==='end')send()};
 /* ส่งผลเข้า Google Sheet: ส่งครั้งเดียวต่อรอบ ถ้าไม่สำเร็จให้กดส่งใหม่หรือคัดลอกรหัสผล */
 const note=()=>{const b=$('sb');if(!b)return;const t=S.sent;b.textContent=t===2?'ส่งผลแล้ว':t===1?'กำลังส่ง...':t===-1?'ส่งอีกครั้ง':'ส่งผล';b.disabled=t>0;$('sn').textContent=t===2?'อาจารย์ได้รับผลแล้ว รหัสผล':t===-1?'ส่งไม่สำเร็จ กดส่งอีกครั้ง หรือส่งรหัสนี้ให้อาจารย์':'รหัสผล'};
+/* ===== ปุ่มเกมบทเรียน: เปิด/ปิดและแก้ลิงก์ได้จากแท็บ "ตั้งค่า" ใน Google Sheet ===== */
+let GS=null;
+const loadGames=async()=>{if(!SHEET_URL)return;const c=new AbortController(),w=setTimeout(()=>c.abort(),12000);
+ try{const x=await (await fetch(SHEET_URL+'?t='+Date.now(),{signal:c.signal})).json();GS=x.games||{}}catch(e){GS=null}
+ clearTimeout(w);document.querySelectorAll('.gm').forEach(e=>e.outerHTML=gm())};
+/* สถานะ: on = เปิด, off = อาจารย์ปิดไว้, wait = ยังเช็กไม่ได้ */
+const game=()=>{if(!SHEET_URL)return{st:'on',url:C.url};if(!GS)return{st:'wait',url:C.url};const g=GS[C.id];if(!g)return{st:'on',url:C.url};
+ return{st:g.on?'on':'off',url:/^https:\/\/[^\s"'<>]+$/.test(g.url||'')?g.url:C.url}};
+const gm=()=>{const g=game();return g.st==='on'?`<a class="gm" href="${g.url.replace(/&/g,'&amp;')}" target="_blank" rel="noopener">เกมบทเรียน</a>`:'<button class="gm" type="button" data-a="game">เกมบทเรียน</button>'};
+const gdlg=busy=>{const d=$('gd'),g=game();
+ d.innerHTML=(busy?'<h2>กำลังเช็กให้</h2><p>รอสักครู่</p>'
+ :g.st==='on'?`<h2>เปิดให้เล่นแล้ว</h2><p>เกมบทเรียนวิชา ${C.id} พร้อมแล้ว เข้าไปลองได้เลย</p><a class="go" href="${g.url.replace(/&/g,'&amp;')}" target="_blank" rel="noopener">เข้าเล่นเกม</a>`
+ :g.st==='off'?`<h2>${C.off}</h2><p>เกมบทเรียนวิชา ${C.id} พร้อมแล้ว รออาจารย์ผู้สอนเปิดให้เล่นเมื่อถึงบทที่ใช่</p><p>ระหว่างนี้จำจุดเด่นจาก radar ของคุณไว้ แล้วมาดูกันว่าจะพาคุณผ่านไปได้กี่ด่าน เมื่ออาจารย์แจ้งเปิด กลับมาที่ลิงก์เดิมแล้วกด “เกมบทเรียน” ได้เลย ไม่ต้องทำแบบสำรวจใหม่</p>`
+ :'<h2>ยังเช็กสถานะเกมไม่ได้</h2><p>อินเทอร์เน็ตอาจสะดุด ลองกด “เกมบทเรียน” อีกครั้ง</p>')
+ +'<form method="dialog"><button class="skip">ปิดหน้าต่างนี้</button></form>';if(!d.open)d.showModal()};
 const send=async()=>{if(!SHEET_URL||S.demo||S.sent>0)return;const me=S,t=typ();me.sent=1;note();
  const body={course:C.id,major:MJ[S.A[3].o],skills:SK.filter((_,i)=>S.A[4].o>>i&1),id:S.id,code:code9(),round:S.r||1,type:T[t.k][0],basic:Q.slice(0,3).map((q,i)=>q.a[S.A[i].o]),hard:score(1).map(e=>e[1]),soft:score(2).map(e=>e[1]),style:Q.slice(15).map((q,i)=>q.t[S.A[15+i].o]),
   hardState:Q.slice(5,10).map((q,i)=>{const a=S.A[5+i];return a.k?'ข้าม':(a.o===q.c?'ถูก':'ผิด')+(a.u?'-มั่นใจ':'-เดา')}),sets:Q.slice(5).map(q=>q.n).join('')};
@@ -358,6 +376,7 @@ $('v').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||lo
  else if(d.a==='go'){const x=$('sid').value.trim();if(!/^\d{10}$/.test(x)){$('er').textContent='รหัสนักศึกษาต้องเป็นตัวเลข 10 หลัก';$('sid').focus();return}S.id=x;S.demo=0;S.r=1;S.done=0;S.sent=0;S.i=0;S.v='q';draw()}
  else if(d.a==='next'){S.i++;S.v='q';draw()}
  else if(d.a==='send')send();
+ else if(d.a==='game'){gdlg(1);loadGames().then(()=>gdlg(0))}
  else if(d.a==='cc')copy(S.id+'-'+code9(),b);
  else if(d.a==='lock'||d.a==='home'||d.a==='out'){S.v=d.a==='lock'?(S.adOk?'adm':'lock'):'start';if(d.a==='home'&&S.done)enter(cid());draw();if(S.v==='lock')$('pw').focus()}
  else if(d.a==='open')unlock();
@@ -378,6 +397,7 @@ const unlock=async()=>{let ok=0;const e=$('er');e.textContent='กำลัง�
 $('v').addEventListener('keydown',e=>{if(e.key==='Enter'){if(e.target.id==='pw')unlock();else if(e.target.id==='sid')document.querySelector('[data-a=go]').click()}});
 $('v').addEventListener('input',e=>{const k={ax:'txt',as:'sep',at:'term'}[e.target.id];if(k)adm()[k]=e.target.value});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1).toLowerCase();if(CO[h]&&S.c!==h){S.ad=null;enter(h);draw()}});
+loadGames();
 const hot=window.claude?.hot,boot=d=>{if(d&&Array.isArray(d.A)&&d.A.length===N&&CO[d.c]&&d.V&&d.R){setC(d.c);S=d;build()}else{const h=location.hash.slice(1).toLowerCase();if(CO[h])enter(h)}draw(0)};
 hot?.snapshot?.(()=>S);hot?.ready?hot.ready(boot):boot(hot?.data);
 }
