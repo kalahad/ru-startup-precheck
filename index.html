@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>แบบสำรวจก่อนเรียน 3 วิชา</title>
+<meta name="claude:search" content="เกมสำรวจตัวเองก่อนเรียนวิชา GNR1007, GNR2022 และ CPE2422 วิชาละ 20 ข้อ สุ่มจากคลังคำถาม ตอบแล้วสร้างตึก แผงวงจร หรือบ้านอัจฉริยะทีละชิ้น จบแล้วเห็น radar และ type ผู้เรียน มีส่วนอาจารย์ดูภาพรวมห้องและจัดทีม startup ทีมละ 3 คน เป็น pre-course survey quiz ธีมกรมท่าและทอง">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1a3a);--ink:light-dark(#13203f,#eef2fb);--mute:light-dark(#53607c,#b3bfda);--line:light-dark(#c9d1e2,#3a4a75);--opt:light-dark(#fff,#14244d);--hov:light-dark(#fff6da,#22356a);--navy:#16306c;--gold:#f0c040;--link:light-dark(#16306c,#f0c040)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'IBM Plex Sans Thai','Noto Sans Thai',sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Bai Jamjuree','IBM Plex Sans Thai',sans-serif;line-height:1.3;margin:0;text-wrap:balance}
+button,input{font:inherit;color:inherit}a{color:var(--link)}
+:focus-visible{outline:3px solid #e39b00;outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,44fr) minmax(0,56fr);min-height:100%}
+.scene{background:linear-gradient(#0e2050,#2f5296 70%,#e9a75c);position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden}
+.scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pick .app{display:block}.pick .scene{display:none}.pick main{margin:auto}
+.fl{animation:drop .45s cubic-bezier(.3,1.3,.5,1)}@keyframes drop{from{transform:translateY(-34px);opacity:0}}
+#cam,#crane{transition:transform .5s}
+main{padding:clamp(20px,9vh,88px) clamp(16px,5vw,72px) 32px;display:flex;flex-direction:column;justify-content:flex-start;max-width:760px;width:100%}
+@media(max-width:760px){.app{display:block}.scene{position:relative;height:210px}main{padding-top:18px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="scene" id="scene" role="img" aria-label="ภาพผลงานที่เพิ่มขึ้นตามจำนวนข้อที่ตอบ"><svg id="svg" preserveAspectRatio="xMidYMax slice"></svg></div>
+<style>
+.p{display:flex;justify-content:space-between;gap:12px;align-items:center;color:var(--mute);font-size:15px;margin-bottom:18px;min-height:44px}
+.back{background:none;border:0;min-height:44px;padding:0 10px 0 0;cursor:pointer;color:var(--link);font-weight:600}
+h1{font-size:clamp(32px,4.6vw,48px);line-height:1.15}
+h2{font-size:clamp(21px,2.6vw,28px)}
+.lead{font-size:17px;margin:14px 0 20px;max-width:34em}
+.o{display:grid;gap:10px;margin-top:22px}
+.o button,.two button{min-height:56px;padding:12px 18px;border:2px solid var(--line);border-radius:12px;background:var(--opt);text-align:start;cursor:pointer;font-weight:500}
+.o button:hover,.two button:hover{border-color:var(--navy);background:var(--hov)}
+.o button[aria-pressed=true],.two button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#13203f}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px}
+.two.big button{min-height:120px;text-align:center;font-size:18px}
+.two.mm button{text-align:center}
+.sure{position:sticky;bottom:0;background:var(--bg);margin-top:14px;padding:12px 0 14px;border-top:1px solid var(--line)}.sure .two{margin-top:10px}.sure .two button{text-align:center}
+.skip{background:none;border:0;color:var(--mute);text-decoration:underline;min-height:44px;margin-top:8px;cursor:pointer;padding:0;align-self:flex-start}
+.go{background:var(--gold);color:#13203f;border:0;border-radius:12px;min-height:54px;padding:12px 28px;font-weight:600;font-size:18px;cursor:pointer;align-self:flex-start}.go:hover{background:#ffd35c}
+label{font-weight:600;display:block}#sid{width:100%;max-width:300px;min-height:50px;border:2px solid var(--line);border-radius:12px;background:var(--opt);padding:8px 14px;font-size:18px;margin:6px 0 4px}
+.s{color:var(--mute);font-size:14.5px;margin:4px 0 18px;max-width:42em}.err{color:light-dark(#b3261e,#ffb4ab);margin:0 0 8px}
+pre{font:500 16px/1.7 'IBM Plex Mono',monospace;background:var(--navy);color:#fff;border-radius:10px;padding:14px 18px;overflow-x:auto;margin:16px 0 0}
+.fc{width:100%;max-width:430px;margin-top:14px;display:block}
+.rad{width:100%;max-width:400px;display:block;margin:10px auto}
+.rads{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:8px 20px;margin:18px 0}.rads h3{text-align:center;font-size:18px}
+.kv{display:grid;gap:14px;margin:4px 0 20px}.kv h3{font-size:18px}.kv p{margin:2px 0 0}
+.tr{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:6px 0 0}.tr li{background:var(--navy);color:#fff;border-radius:8px;padding:4px 12px;font-size:15px}
+details{border-top:1px solid var(--line);margin-top:26px;padding-top:12px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{text-align:start;padding:7px 8px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+#v:focus{outline:0}
+
+/* หน้ารายงาน: พอดีหนึ่งจอทุกขนาด */
+.rep .app{height:100vh;height:100dvh;min-height:0;grid-template-columns:minmax(0,40fr) minmax(0,60fr)}
+.rep main{height:100vh;height:100dvh;max-width:none;padding:0}
+.card{height:100%;min-height:500px;display:flex;flex-direction:column;justify-content:space-between;gap:clamp(6px,1.6vh,18px);padding-bottom:clamp(8px,1.6vh,20px)}
+.card>*{margin:0 clamp(14px,3.4vw,44px)}
+.card header{margin:0;background:var(--navy);color:#fff;padding:clamp(10px,2.2vh,26px) clamp(14px,3.4vw,44px)}
+.idr{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;font-size:14px;color:#d5def3}.idr b{color:#fff;font-size:16px;letter-spacing:.03em}
+.card h1{font-size:clamp(25px,4.4vh,44px);line-height:1.25;color:var(--gold)}
+.card header p{margin:0;font-size:clamp(14px,2.1vh,18px);line-height:1.45}
+.rr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;flex:1 1 110px;min-height:110px;max-height:min(420px,56vw)}
+.rr figure{margin:0;display:flex;flex-direction:column;min-height:0}.rr figcaption{text-align:center;font:600 16px 'Bai Jamjuree','IBM Plex Sans Thai',sans-serif}
+.rr svg{flex:1 1 0;width:100%;min-height:0;display:block}
+.fx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 24px}.fx dt{font-weight:600;color:var(--link)}.fx dd{margin:0}.fx div{font-size:clamp(14px,2vh,17px);line-height:1.45}
+.card .tr{margin-top:0;margin-bottom:0;gap:6px}.card .tr li{font-size:14px;padding:2px 10px;background:none;border:1.5px solid var(--line);color:var(--ink)}
+.ft{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ft>*{min-height:44px;border-radius:10px;border:2px solid var(--line);background:none;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;color:var(--ink);cursor:pointer;padding:4px 6px}
+.ft button:disabled{opacity:1;cursor:default}.ft .pri{background:var(--gold);border-color:var(--gold);color:#13203f}.cd{font-family:'IBM Plex Mono',monospace;color:var(--ink);white-space:nowrap;user-select:all}
+.ft p{grid-column:1/-1;border:0;min-height:0;padding:0;margin:0;font-size:13px;font-weight:400;color:var(--mute);cursor:auto;display:block;text-align:center;line-height:1.45}
+@media(max-width:1000px) and (orientation:portrait),(max-width:760px){.rep .app{display:block}.rep .scene{display:none}}
+@media(max-width:760px){.fx{grid-template-columns:1fr}.fx div{display:grid;grid-template-columns:5.4em minmax(0,1fr);gap:8px}}
+@media(max-width:345px),(max-height:600px){.rr{min-height:92px}.card{gap:5px}.ft>*{font-size:14px}.ft p span:not(.k){display:none}}
+@media(max-height:520px) and (min-width:600px){.rep .scene{display:none}.rep .app{display:block}.card{min-height:300px;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1fr);gap:8px 0}.card header{grid-column:1/-1;padding-block:6px}.card h1{display:inline;margin-right:12px}.card header p{display:inline}.rr{grid-row:2/4;max-height:none}.fx{grid-template-columns:1fr;align-self:center;margin-left:0}.fx div{display:grid;grid-template-columns:5.4em minmax(0,1fr);gap:8px;font-size:14px;line-height:1.35}.card .tr{display:none}.ft{margin-left:0}.ft p{font-size:13px}}
+
+/* ส่วนอาจารย์ */
+.ov{padding:12px 16px;font-size:15px}.ov p{margin:0 0 6px}.ov .ids{font:500 13px/1.6 'IBM Plex Mono',monospace;color:var(--mute);margin-top:8px}.barw{height:10px;background:var(--line);border-radius:5px;margin:2px 0 10px;overflow:hidden}.barw i{display:block;height:100%;background:var(--gold)}
+.lnk[aria-current=true]{text-decoration-thickness:3px}
+.adm .app{display:block}.adm .scene{display:none}.adm main{max-width:1180px;margin:auto;justify-content:flex-start;padding-block:24px 48px}
+.nav{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;justify-content:space-between;margin-bottom:16px}.nav h2{margin-right:auto}
+.lnk{background:none;border:0;min-height:44px;padding:0 4px;color:var(--link);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.frm{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:6px 24px;align-items:start}
+.frm textarea,.frm input,#pw{width:100%;border:2px solid var(--line);border-radius:10px;background:var(--opt);padding:10px 12px;font:16px/1.5 'IBM Plex Mono','IBM Plex Sans Thai',monospace}.frm textarea{resize:vertical}
+.bt{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:14px 0}.bt .go{font-size:16px;min-height:48px;padding:8px 20px}.bt .alt{min-height:48px;padding:8px 16px;border:2px solid var(--line);border-radius:12px;background:none;font-weight:600;cursor:pointer}
+.gs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:18px;margin-top:14px}
+.g{border:2px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}.g h3{background:var(--navy);color:#fff;padding:9px 16px;font-size:18px}
+.g>p{margin:0;padding:10px 16px 12px;font-size:15px;border-top:1px solid var(--line)}.g>p:first-of-type{margin-top:auto}
+.m{display:block;width:100%;text-align:start;background:none;border:0;border-top:1px solid var(--line);padding:10px 16px;cursor:pointer}.m:hover{background:var(--hov)}.m[aria-pressed=true]{background:var(--gold);color:#13203f}
+.m b{display:block;font-size:16.5px}.m span{font:500 15px 'IBM Plex Mono',monospace}.m small{display:block;font-size:14.5px;line-height:1.5}
+@media(max-width:700px){.frm{grid-template-columns:1fr}}
+</style>
+<main id="v" tabindex="-1" aria-live="polite"></main>
+</div>
+<script>
+{
+/* ===== ตั้งค่าที่เดียว: วาง URL เว็บแอปของ Apps Script (ลงท้าย /exec) เว้นว่าง = ให้นักศึกษาคัดลอกรหัสผลเอง ===== */
+const SHEET_URL='https://script.google.com/macros/s/AKfycbz53NZDeonxi8THpVQqQNGhLEAQ5OwJSz6NkatXVMp-2FgcLLk-d3URRdm-KIn-qAQ4NQ/exec';
+const $=i=>document.getElementById(i),N=20;
+const FC=(inp,cond,yes,no)=>`<svg class="fc" viewBox="0 0 430 210" role="img" aria-label="ผังงาน ${inp} ถ้า ${cond} ใช่ไป ${yes} ไม่ใช่ไป ${no}" font-size="15" text-anchor="middle" fill="none" stroke="currentColor" stroke-width="2"><path d="M130 8h185l-15 38h-185z"/><path d="M215 46v22M215 68l95 38-95 38-95-38zM120 106h-55v54M310 106h55v54"/><path d="M60 153l5 8 5-8M360 153l5 8 5-8"/><rect x="10" y="162" width="110" height="38" rx="6"/><rect x="310" y="162" width="110" height="38" rx="6"/><g fill="currentColor" stroke="none"><text x="215" y="32">${inp}</text><text x="215" y="111">${cond} ?</text><text x="92" y="98">ใช่</text><text x="338" y="98">ไม่ใช่</text><text x="65" y="186">${yes}</text><text x="365" y="186">${no}</text></g></svg>`;
+
+/* ภาพวงจร 3 แบบ: 1 สวิตช์เปิด 2 อนุกรม 3 ขนาน */
+const CK=k=>{const L=(x,y,t,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" fill="currentColor" stroke="none">${t}</text>`,lamp=(x,y,n)=>`<circle cx="${x}" cy="${y}" r="19" fill="#f0c040" fill-opacity=".25"/><path d="M${x-13} ${y-13}l26 26M${x+13} ${y-13}l-26 26"/>`+(n?L(x+30,y+6,n,'start'):''),
+ bat='<path d="M42 88h44M54 104h20"/>'+L(94,102,'แบตเตอรี่','start');
+ const w=k===1?'<path d="M64 88V34h90M212 34h108v42M320 114v44H64v-54"/><circle cx="158" cy="34" r="4"/><circle cx="208" cy="34" r="4"/><path d="M161 31l44-24"/>'+L(184,60,'สวิตช์')+lamp(320,95):k===2?'<path d="M64 88V34h112M214 34h106v42M320 114v44H64v-54"/>'+lamp(195,34)+L(195,74,'A')+lamp(320,95,'B'):'<path d="M64 88V34h256v42M320 114v44H64v-54M210 34v42M210 114v44"/><circle cx="210" cy="34" r="4" fill="currentColor"/><circle cx="210" cy="158" r="4" fill="currentColor"/>'+lamp(210,95,'A')+lamp(320,95,'B');
+ return`<svg class="fc" viewBox="30 0 345 172" role="img" aria-label="${['','วงจรแบตเตอรี่ สวิตช์ที่ยกเปิด และหลอดไฟ','แบตเตอรี่ต่อกับหลอด A และหลอด B เรียงกันในวงเดียว','แบตเตอรี่ต่อกับหลอด A และหลอด B แยกกันคนละทาง'][k]}" font-size="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">${bat}${w}</svg>`};
+/* คลังคำถาม: แกนละ 3 ชุดคู่ขนาน s=ด่าน x=แกน k=[คำถาม, ตัวเลือก, รูปหรือโค้ด]
+   ด่าน 2 ตัวเลือกแรกคือข้อถูก · ด่าน 3 เรียงคะแนน 100,70,40,10 · ระบบสลับตำแหน่งให้เอง */
+const PT=[100,70,40,10],code=(v,n,m)=>`<pre>int ${v} = ${n};\n${v} = ${v} + ${m};\nprintf("%d", ${v});</pre>`;
+const MJ=['โยธา','อุตสาหการ','คอมพิวเตอร์','สิ่งแวดล้อม','พลังงาน','อื่นๆ'],SK=['เขียนแบบ','งานช่างหรือหน้างาน','บัดกรี','เขียนโค้ด','ถ่ายภาพหรือตัดต่อ','ออกแบบกราฟิก','ขายของ','ภาษาอังกฤษ'];
+const SOFT=[{s:2,x:'วางแผน',k:[
+ ['มีงานต้องส่งในอีก 2 สัปดาห์ คุณมักจะทำแบบไหน',['แบ่งเป็นงานย่อย ลงวันไว้เลย','ทำทีละนิดเมื่อว่าง','ทำรวดเดียวสุดสัปดาห์ก่อนส่ง','รอใกล้ส่ง ไฟจะมาเอง']],
+ ['เดือนหน้ามีสอบ 3 วิชา คุณจะเตรียมตัวแบบไหน',['ทำตารางอ่านแยกรายวัน','อ่านวันละนิดตามสะดวก','อ่านหนักสัปดาห์สุดท้าย','อ่านคืนก่อนสอบ จำแม่นกว่า']],
+ ['กลุ่มต้องส่งภาพผลงานชุดใหญ่ตอนสิ้นเดือน คุณจะทำอย่างไร',['กำหนดว่าแต่ละสัปดาห์ต้องได้ภาพอะไร','ถ่ายเก็บไว้เมื่อมีโอกาส','นัดถ่ายวันเดียวให้ครบ','ใกล้ๆ ค่อยว่ากัน']]]},
+{s:2,x:'ไม่ยอมแพ้',k:[
+ ['งานที่ทำไม่ผ่านเป็นครั้งที่ 5 คุณจะทำอะไร',['ไล่แก้ทีละจุดด้วยวิธีใหม่','พักก่อน แล้วกลับมาลองใหม่','ขอของเพื่อนมาดู','ข้ามไปทำเรื่องอื่น']],
+ ['ทำโจทย์มา 30 นาทีแล้วยังไม่ออก คุณจะทำอะไร',['แบ่งโจทย์เป็นส่วนเล็ก แล้วลองใหม่','พักสักครู่ แล้วกลับมาดู','เปิดเฉลยดูก่อน','ปล่อยข้อนี้ไป ทำข้ออื่น']],
+ ['ต่อแบบจำลองสะพานแล้วพังเป็นรอบที่สอง คุณจะทำอะไร',['หาว่าพังตรงไหน แล้วปรับแบบ','ต่อใหม่ให้แน่นกว่าเดิม','ทำตามแบบของกลุ่มอื่น','ส่งเท่าที่มี']]]},
+{s:2,x:'ทีมเวิร์ก',k:[
+ ['เพื่อนในกลุ่มทำส่วนของเขาไม่ทัน คุณจะทำอะไร',['ถามว่าติดตรงไหน แล้วช่วยแบ่งงาน','เตือนกำหนดส่งในกลุ่ม','ทำแทนให้เลย จบเร็วดี','ทำส่วนของเราให้ดีก็พอ']],
+ ['มีสมาชิกใหม่เข้ากลุ่มกลางเทอม คุณจะทำอะไร',['ถามว่าถนัดอะไร แล้วแบ่งงานให้','ส่งสรุปงานให้อ่านก่อน','ให้งานเล็กๆ ไปก่อน','รอให้เขาถามเอง']],
+ ['กลุ่มเห็นไม่ตรงกันว่าจะใช้แบบไหน คุณจะเสนออะไร',['ฟังทุกแบบ แล้วเลือกด้วยเกณฑ์เดียวกัน','โหวตกันเลย','ให้คนที่เก่งที่สุดตัดสิน','แล้วแต่เพื่อน เราได้หมด']]]},
+{s:2,x:'สื่อสาร',k:[
+ ['ต้องสอนเพื่อนใช้เครื่องมือที่เขาไม่เคยใช้ คุณจะเริ่มแบบไหน',['วาดเป็นขั้นตอนพร้อมตัวอย่าง','เล่าให้ฟังทีละขั้น','ส่งคลิปให้ดู','ให้คนที่พูดเก่งกว่าสอน']],
+ ['ต้องแจ้งปัญหางานให้หัวหน้าที่ไม่ได้อยู่ด้วย คุณจะทำแบบไหน',['ส่งภาพ พร้อมสรุปปัญหาและสิ่งที่ต้องการ','โทรเล่าตามลำดับเหตุการณ์','ส่งภาพให้ดูอย่างเดียว','รอหัวหน้ามาดูเอง']],
+ ['เพื่อนอ่านงานของคุณไม่เข้าใจ คุณจะทำอย่างไร',['ไล่ทีละขั้นด้วยตัวอย่าง','เล่าภาพรวมว่างานนี้ทำอะไร','ส่งให้ลองอ่านอีกรอบ','บอกว่าใช้ได้ก็พอแล้ว']]]},
+{s:2,x:'กล้าถาม',k:[
+ ['อาจารย์สอนจบแล้ว แต่คุณยังงง คุณจะทำอะไรก่อน',['ถามอาจารย์เลย','ถามเพื่อนหลังเลิกเรียน','กลับไปดูคลิปเอง','รอดูก่อน เผื่อเข้าใจทีหลัง']],
+ ['การบ้านข้อหนึ่งตีความได้สองแบบ คุณจะทำอะไร',['ทักถามอาจารย์ให้ชัด','ถามในกลุ่มเพื่อน','เลือกแบบที่น่าจะใช่แล้วทำ','เว้นไว้ก่อน']],
+ ['มีคำที่คุณไม่รู้จัก แต่ทั้งห้องพยักหน้า คุณจะทำอะไร',['ยกมือถามความหมาย','กระซิบถามคนข้างๆ','จดไว้ไปค้นเอง','พยักหน้าไปก่อน']]]}];
+const STY=[{s:3,x:'เปิดรับสิ่งใหม่',t:['ชอบลองของใหม่','ชอบสิ่งที่คุ้นเคย'],k:[['มื้อเที่ยงวันนี้',['ลองร้านใหม่','ร้านเดิมที่ชอบ']],['ทริปวันหยุดยาว',['ที่ที่ไม่เคยไป','ที่ประจำที่รู้ใจ']],['มีแอปใหม่ที่คนพูดถึงกัน',['โหลดมาลองเลย','ใช้ตัวเดิมที่คล่องแล้ว']]]},
+{s:3,x:'ความเป็นระเบียบ',t:['เป็นระเบียบ','ยืดหยุ่น'],k:[['โต๊ะทำงานของคุณ',['ทุกอย่างมีที่ของมัน','รกหน่อย แต่หาเจอ']],['ไฟล์ในเครื่องของคุณ',['แยกโฟลเดอร์ชัดเจน','กองรวมไว้ ค่อยค้นหา']],['จัดกระเป๋าเดินทาง',['มีรายการไว้เช็ก','นึกอะไรได้ก็ใส่']]]},
+{s:3,x:'การเข้าสังคม',t:['ได้พลังจากผู้คน','ได้พลังจากเวลาส่วนตัว'],k:[['วันหยุดที่ได้ชาร์จพลังจริงๆ',['ออกไปเจอเพื่อน','อยู่เงียบๆ คนเดียว']],['ไปงานเลี้ยงที่แทบไม่รู้จักใคร',['เดินไปทักทาย','นั่งดูบรรยากาศก่อน']],['คุณทำงานได้ดีที่สุดเมื่อ',['มีคนให้คุยด้วย','อยู่ในที่เงียบๆ']]]},
+{s:3,x:'การรับฟัง',t:['ประนีประนอม','ตรงไปตรงมา'],k:[['เพื่อนเสนอไอเดียที่คุณไม่เห็นด้วย',['หาส่วนที่ดีก่อน','บอกจุดอ่อนตรงๆ']],['เพื่อนขอให้ช่วยดูงาน',['เริ่มจากสิ่งที่ทำได้ดี','ชี้จุดที่ต้องแก้ก่อน']],['ทั้งกลุ่มเลือกร้านอาหารไม่ตรงกัน',['หาร้านที่ทุกคนโอเค','บอกร้านที่อยากไปเลย']]]},
+{s:3,x:'ความใจเย็น',t:['ใจเย็น','ใส่ใจผลลัพธ์มาก'],k:[['คืนก่อนวันสอบ',['หลับสบาย','คิดวนทั้งคืน']],['งานด่วนเข้ามาพร้อมกันสองชิ้น',['ค่อยๆ ทำทีละอย่าง','ร้อนใจ อยากให้เสร็จเดี๋ยวนี้']],['ก่อนออกไปพูดหน้าห้อง',['สบายๆ ถึงเวลาก็พูด','ซ้อมในหัวหลายรอบ']]]}];
+/* ===== ชุดวิชา: เพิ่มวิชาใหม่โดยเพิ่ม 1 ก้อนที่นี่ (no ห้ามซ้ำ และห้ามเปลี่ยนหลังใช้จริง) ===== */
+/* บนเว็บจริง นักศึกษาต้องเข้าจากลิงก์รายวิชาที่อาจารย์ส่ง จึงไม่แสดงรายการวิชา */
+const LINK_ONLY=location.hostname.endsWith('github.io');
+const CO={
+gnr1007:{no:0,id:'GNR1007',n:'การโปรแกรมคอมพิวเตอร์สำหรับวิศวกร',g:'สร้างตึกของฉัน',u:'ตึกสูงขึ้น 1 ชั้น',st:['ตอกเสาเข็ม','ขึ้นโครงสร้าง','รวมทีมช่าง','ตกแต่งภายใน'],sc:'tower',
+ exp:'เคยเขียนโปรแกรมมาก่อนไหม',exa:['ยังไม่เคยเลย','เคยลองนิดหน่อย','เขียนเองได้'],exl:'เคยเขียนโปรแกรม',w:[.2,.1,.2,.25,.1],url:'https://kalahad.github.io/gnr1007-learning-games/',
+ tip:{'ตรรกะ':'ฝึกคิดเงื่อนไข “ถ้า...แล้ว...” ก่อนเริ่มเรื่อง if-else','คำนวณ':'ทบทวนการแปลงหน่วยและลำดับการคำนวณ','อ่านผังงาน':'ลองไล่ผังงานด้วยนิ้วทีละกล่อง','อ่านโค้ด':'ฝึกจดค่าตัวแปรลงกระดาษทีละบรรทัด','ใช้คอม':'ฝึกจัดโฟลเดอร์และทำสำเนาไฟล์ก่อนเริ่มเรียน'},
+ hard:[{s:1,x:'ตรรกะ',k:[
+ ['“ถ้าฝนตก งานเทคอนกรีตจะเลื่อน” วันนี้งานไม่เลื่อน แปลว่าอะไร',['วันนี้ฝนไม่ตก','วันนี้ฝนตก','วันนี้ฝนตกแค่บางช่วง','พรุ่งนี้ฝนจะตก']],
+ ['“ถ้าไฟดับ เครื่องผสมปูนจะหยุด” ตอนนี้เครื่องไม่หยุด แปลว่าอะไร',['ตอนนี้ไฟไม่ดับ','ตอนนี้ไฟดับ','ไฟดับแค่บางจุด','อีกสักพักไฟจะดับ']],
+ ['“ถ้าปูนหมด ช่างจะหยุดฉาบ” ตอนนี้ช่างไม่หยุดฉาบ แปลว่าอะไร',['ปูนยังไม่หมด','ปูนหมดแล้ว','ปูนหมดไปครึ่งหนึ่ง','พรุ่งนี้ปูนจะหมด']]]},
+{s:1,x:'คำนวณ',k:[
+ ['พื้นกว้าง 4 เมตร ยาว 5 เมตร หนา 10 เซนติเมตร ใช้คอนกรีตกี่ลูกบาศก์เมตร',['2','0.2','20','200']],
+ ['ถนนกว้าง 3 เมตร ยาว 10 เมตร หนา 20 เซนติเมตร ใช้คอนกรีตกี่ลูกบาศก์เมตร',['6','0.6','60','600']],
+ ['ลานกว้าง 5 เมตร ยาว 8 เมตร หนา 10 เซนติเมตร ใช้คอนกรีตกี่ลูกบาศก์เมตร',['4','0.4','40','400']]]},
+{s:1,x:'อ่านผังงาน',k:[
+ ['ใส่น้ำ 10 ลิตรพอดี ไฟสีอะไรขึ้น',['ไฟเขียว','ไฟแดง','ขึ้นทั้งสองสี','ไม่ขึ้นเลย'],FC('รับปริมาณน้ำ','น้ำ &gt; 10 ลิตร','ไฟแดง','ไฟเขียว')],
+ ['รถหนัก 20 ตันพอดี ป้ายไหนขึ้น',['เข้าได้','ห้ามเข้า','ขึ้นทั้งสองป้าย','ไม่ขึ้นเลย'],FC('รับน้ำหนักรถ','หนัก &gt; 20 ตัน','ห้ามเข้า','เข้าได้')],
+ ['อากาศ 35 องศาพอดี ป้ายไหนขึ้น',['ทำงานต่อ','หยุดพัก','ขึ้นทั้งสองป้าย','ไม่ขึ้นเลย'],FC('รับอุณหภูมิ','ร้อน &gt; 35 องศา','หยุดพัก','ทำงานต่อ')]]},
+{s:1,x:'อ่านโค้ด',k:[
+ ['โค้ดนี้แสดงผลอะไร',['7','5','52','brick'],code('brick',5,2)],
+ ['โปรแกรมนี้พิมพ์อะไรออกมา',['9','8','81','pipe'],code('pipe',8,1)],
+ ['รันโค้ดนี้แล้วเห็นอะไรบนจอ',['7','4','43','steel'],code('steel',4,3)]]},
+{s:1,x:'ใช้คอม',k:[
+ ['ต้องแก้ไฟล์แบบแปลน แต่อยากเก็บต้นฉบับไว้ ควรทำอะไรก่อน',['ทำสำเนาไฟล์ แล้วแก้ที่สำเนา','แก้แล้วกด Save','ถ่ายภาพหน้าจอเก็บไว้','แก้และ Save แล้วค่อยเปลี่ยนชื่อ']],
+ ['ได้ไฟล์โครงงานเป็น .zip อยากแก้ไฟล์ข้างใน ควรทำอะไรก่อน',['แตกไฟล์ลงโฟลเดอร์ก่อน','เปลี่ยนนามสกุลเป็น .docx','เปิดใน zip แล้วแก้เลย','ส่งต่อให้ตัวเองทางอีเมล']],
+ ['อยากให้เพื่อนทั้งกลุ่มแก้รายงานไฟล์เดียวกันบน Google Drive ควรทำอย่างไร',['แชร์ไฟล์ และให้สิทธิ์แก้ไข','ส่งสำเนาให้คนละไฟล์','ถ่ายภาพหน้าจอส่งในกลุ่ม','บอกรหัสผ่านบัญชีของเรา']]]}]},
+gnr2022:{no:1,id:'GNR2022',n:'อิเล็กทรอนิกส์พื้นฐาน',g:'สร้างแผงวงจรของฉัน',u:'ได้อุปกรณ์เพิ่ม 1 ชิ้น',st:['เตรียมแผ่นวงจร','วางอุปกรณ์','เชื่อมสัญญาณ','เปิดเครื่อง'],sc:'pcb',
+ exp:'เคยต่อวงจรไฟฟ้ามาก่อนไหม',exa:['ยังไม่เคยเลย','เคยลองนิดหน่อย','ต่อเองได้'],exl:'เคยต่อวงจร',w:[.17,.17,.17,.17,.17],url:'https://kalahad.github.io/gnr2022-electronic-quest/',
+ tip:{'กฎของโอห์ม':'ฝึกใช้ I = V ÷ R กับตัวเลขง่ายๆ','แปลงหน่วย':'ฝึกแปลง µA, mA และ A ให้คล่อง','อ่านวงจร':'ลองใช้นิ้วไล่ทางกระแสให้ครบวง','ปลอดภัย':'จำให้ขึ้นใจ ตัดไฟก่อนแตะวงจรเสมอ','คิดระบบ':'มองของรอบตัวเป็น รับเข้า ประมวลผล ส่งออก'},
+ hard:[{s:1,x:'กฎของโอห์ม',k:[['แบตเตอรี่ 9 V ต่อกับตัวต้านทาน 3 Ω กระแสไหลเท่าไร',['3 A','0.33 A','6 A','27 A']],
+ ['แหล่งจ่าย 12 V ต่อกับตัวต้านทาน 6 Ω กระแสไหลเท่าไร',['2 A','0.5 A','18 A','72 A']],
+ ['แหล่งจ่าย 10 V ต่อกับตัวต้านทาน 2 Ω กระแสไหลเท่าไร',['5 A','0.2 A','8 A','20 A']]]},
+{s:1,x:'แปลงหน่วย',k:[['2,000 µA เท่ากับกี่ mA',['2','0.2','20','200']],
+ ['5,000 Ω เท่ากับกี่ kΩ',['5','0.5','50','500']],
+ ['3,000 mV เท่ากับกี่ V',['3','0.3','30','300']]]},
+{s:1,x:'อ่านวงจร',k:[['หลอดไฟในวงจรนี้เป็นอย่างไร',['ดับ เพราะกระแสไหลไม่ครบวง','ติดเต็มที่','ติดครึ่งเดียว','กะพริบ'],CK(1)],
+ ['ถอดหลอด A ออกจากวงจรนี้ หลอด B เป็นอย่างไร',['ดับ','ติดเท่าเดิม','หรี่ลงแต่ยังติด','กะพริบ'],CK(2)],
+ ['ถอดหลอด A ออกจากวงจรนี้ หลอด B เป็นอย่างไร',['ยังติดอยู่','ดับ','กะพริบ','ขาดทันที'],CK(3)]]},
+{s:1,x:'ปลอดภัย',k:[['จะย้ายสายบนวงจรที่กำลังทำงาน ควรทำอะไรก่อน',['ปิดแหล่งจ่ายไฟ','ดึงสายออกเร็วๆ','จับสายด้วยมือเดียว','ย้ายทีละเส้นขณะเปิดไฟ']],
+ ['ได้กลิ่นไหม้จากวงจร ควรทำอะไรก่อน',['ตัดแหล่งจ่ายไฟ','เป่าให้เย็น','แตะหาตัวที่ร้อน','รอดูว่ากลิ่นหายไหม']],
+ ['จะใช้มัลติมิเตอร์วัดความต้านทานบนวงจร ควรทำอะไรก่อน',['ปิดไฟเลี้ยงวงจร','เพิ่มแรงดันให้สูงขึ้น','เปิดไฟทิ้งไว้ก่อน','แตะสายวัดเข้าหากันบนวงจร']]]},
+{s:1,x:'คิดระบบ',k:[['ไฟทางเดินติดเองเมื่อมืด ส่วนไหนทำหน้าที่รับข้อมูลเข้า',['เซนเซอร์แสง','หลอดไฟ','ตัวตัดสินว่ามืดพอ','เสาไฟ']],
+ ['พัดลมเปิดเองเมื่อร้อน ส่วนไหนทำหน้าที่รับข้อมูลเข้า',['เซนเซอร์อุณหภูมิ','ใบพัด','ตัวเทียบอุณหภูมิ','ขาตั้ง']],
+ ['ประตูเปิดเองเมื่อคนเดินมา ส่วนไหนทำหน้าที่รับข้อมูลเข้า',['เซนเซอร์ตรวจจับคน','มอเตอร์','ตัวสั่งเปิดปิด','บานประตู']]]}]},
+cpe2422:{no:2,id:'CPE2422',n:'อิเล็กทรอนิกส์วิศวกรรม',g:'สร้างบ้านอัจฉริยะของฉัน',u:'ห้องสว่างขึ้น 1 ห้อง',st:['เตรียมบ้าน','ติดตั้งระบบ','เชื่อมทีม','แต่งห้อง'],sc:'home',
+ exp:'เคยต่อบอร์ดหรือเขียนโค้ดมาก่อนไหม',exa:['ยังไม่เคยเลย','เคยลองนิดหน่อย','ทำเองได้'],exl:'เคยใช้บอร์ดหรือเขียนโค้ด',w:[.17,.17,.17,.17,.17],url:'',
+ tip:{'ต่อสาย':'ทำความรู้จักขา VCC, GND และขาสัญญาณ','ไฟเลี้ยง':'ฝึกรวมกระแสของอุปกรณ์ทุกตัวก่อนเลือกแหล่งจ่าย','อ่านเซนเซอร์':'ฝึกเทียบค่าที่อ่านได้กับค่าต่ำสุดและสูงสุด','หาบั๊ก':'อ่านเงื่อนไขเป็นภาษาไทยทีละบรรทัด','ไล่ปัญหา':'เริ่มตรวจจากไฟ สาย แล้วจึงไปที่โค้ด'},
+ hard:[{s:1,x:'ต่อสาย',k:[['เซนเซอร์มีขา VCC, GND และ OUT ขาไหนส่งค่าที่วัดได้ให้บอร์ด',['OUT','VCC','GND','ทั้งสามขา']],
+ ['ขา OUT ของเซนเซอร์ควรต่อกับอะไรบนบอร์ด',['ขาอ่านสัญญาณ','ขาจ่ายไฟ','ขา GND','ขาใดก็ได้ที่ว่าง']],
+ ['ขา VCC ของเซนเซอร์ควรต่อกับอะไร',['ขาจ่ายไฟที่แรงดันตรงกับเซนเซอร์','ขา GND','ขาอ่านสัญญาณ','ขาใดก็ได้ที่ว่าง']]]},
+{s:1,x:'ไฟเลี้ยง',k:[['บอร์ดใช้ 200 mA เซนเซอร์ใช้ 50 mA ใช้ไฟชุดเดียวกัน ต้องจ่ายได้อย่างน้อยเท่าไร',['250 mA','200 mA','150 mA','50 mA']],
+ ['บอร์ดใช้ 300 mA จอใช้ 100 mA ใช้ไฟชุดเดียวกัน ต้องจ่ายได้อย่างน้อยเท่าไร',['400 mA','300 mA','200 mA','100 mA']],
+ ['บอร์ดใช้ 350 mA ไฟ LED ใช้ 150 mA ใช้ไฟชุดเดียวกัน ต้องจ่ายได้อย่างน้อยเท่าไร',['500 mA','350 mA','200 mA','150 mA']]]},
+{s:1,x:'อ่านเซนเซอร์',k:[['เซนเซอร์แสง: มืดอ่านได้ 100 สว่างอ่านได้ 900 ตอนนี้อ่านได้ 850 แปลว่าอะไร',['ค่อนข้างสว่าง','ค่อนข้างมืด','สว่างครึ่งหนึ่งพอดี','เซนเซอร์เสีย']],
+ ['เซนเซอร์ดิน: เปียกอ่านได้ 300 แห้งอ่านได้ 900 ตอนนี้อ่านได้ 850 แปลว่าอะไร',['ค่อนข้างแห้ง','ค่อนข้างเปียก','ชื้นครึ่งหนึ่งพอดี','เซนเซอร์เสีย']],
+ ['เซนเซอร์ระยะ: ใกล้อ่านได้ 200 ไกลอ่านได้ 800 ตอนนี้อ่านได้ 250 แปลว่าอะไร',['ค่อนข้างใกล้','ค่อนข้างไกล','อยู่กลางทางพอดี','เซนเซอร์เสีย']]]},
+{s:1,x:'หาบั๊ก',k:[['ต้องการเปิดพัดลมเมื่อร้อนเกิน 30 แต่เขียนแบบนี้ ควรแก้ตรงไหน',['กลับเครื่องหมายเป็น &gt;','เปลี่ยน 30 เป็น 0','เปลี่ยนชื่อ temp','ไม่ต้องแก้'],'<pre>if (temp &lt; 30) {\n  fanOn();\n}</pre>'],
+ ['ต้องการเปิดไฟเมื่อแสงต่ำกว่า 200 แต่เขียนแบบนี้ ควรแก้ตรงไหน',['กลับเครื่องหมายเป็น &lt;','เปลี่ยน 200 เป็น 0','เปลี่ยนชื่อ light','ไม่ต้องแก้'],'<pre>if (light &gt; 200) {\n  lampOn();\n}</pre>'],
+ ['ต้องการเปิดปั๊มเมื่อน้ำต่ำกว่า 10 แต่เขียนแบบนี้ ควรแก้ตรงไหน',['กลับเครื่องหมายเป็น &lt;','เปลี่ยน 10 เป็น 0','เปลี่ยนชื่อ water','ไม่ต้องแก้'],'<pre>if (water &gt; 10) {\n  pumpOn();\n}</pre>']]},
+{s:1,x:'ไล่ปัญหา',k:[['เสียบสายแล้วบอร์ดไม่มีไฟติดเลย ควรตรวจอะไรก่อน',['สายและแหล่งจ่ายไฟ','รหัส Wi-Fi','โค้ดทั้งหมด','หน้าแสดงผลบนมือถือ']],
+ ['บอร์ดทำงานปกติ แต่เซนเซอร์ตัวเดียวอ่านได้ 0 ตลอด ควรตรวจอะไรก่อน',['สายของเซนเซอร์ตัวนั้น','รหัส Wi-Fi','เซนเซอร์ตัวอื่นทุกตัว','หน้าแสดงผลบนมือถือ']],
+ ['เมื่อวานใช้ได้ วันนี้แก้โค้ดหนึ่งจุดแล้วใช้ไม่ได้ ควรตรวจอะไรก่อน',['จุดที่เพิ่งแก้','สายทุกเส้น','บอร์ดใหม่อีกตัว','หน้าแสดงผลบนมือถือ']]]}]}
+};
+let C,B=[],AX=[];
+const setC=id=>{C=CO[id];B=[{s:0,x:'ประสบการณ์',k:[[C.exp,C.exa]]},{s:0,x:'อุปกรณ์',k:[['จะใช้อะไรเรียนและฝึกทำงานเป็นหลัก',['โน้ตบุ๊กหรือคอมพิวเตอร์','แท็บเล็ต','มือถือเท่านั้น']]]},{s:0,x:'เวลาฝึก',k:[['มีเวลาฝึกนอกห้องเรียนสัปดาห์ละเท่าไร',['น้อยกว่า 1 ชั่วโมง','1–3 ชั่วโมง','มากกว่า 3 ชั่วโมง']]]},{s:0,x:'สาขา',k:[['คุณเรียนสาขาอะไร',MJ]]},{s:0,x:'ทักษะพิเศษ',m:1,k:[['คุณมีทักษะพิเศษอะไร เลือกได้หลายข้อ',SK]]},...C.hard,...SOFT,...STY];
+ AX=[...C.hard.map((h,i)=>[h.x,s=>s.h[i]]),...SOFT.map((h,i)=>[h.x,s=>s.f[i]])]};
+const cid=()=>Object.keys(CO).find(k=>CO[k]===C);
+let Q=[];
+const mix=n=>{const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* V=ชุดที่ใช้ในแต่ละแกน เลื่อนไปชุดถัดไปทุกรอบ จึงไม่ซ้ำจนกว่าจะครบ 3 รอบ · R=ลำดับตัวเลือก */
+const deal=()=>{let L;try{L=JSON.parse(localStorage.getItem('startup_pre_'+cid()))}catch(e){}
+ const ok=Array.isArray(L)&&L.length===N,V=B.map((b,i)=>ok?((L[i]|0)+1)%b.k.length:Math.floor(Math.random()*b.k.length));
+ try{localStorage.setItem('startup_pre_'+cid(),JSON.stringify(V))}catch(e){}
+ return{V,R:B.map((b,i)=>b.s===1||b.s===2?mix(4):b.k[0][1].map((_,j)=>j))}};
+const build=()=>{Q=B.map((b,i)=>{const[q,a,h]=b.k[S.V[i]],o=S.R[i];return{s:b.s,x:b.x,t:b.t,m:b.m,q,h,a:o.map(j=>a[j]),c:o.indexOf(0),p:o.map(j=>PT[j]),n:S.V[i]+1}})};
+const END=[4,9,14,19];
+const T={
+'11':['กัปตันทีม','พื้นฐานแน่นและดูแลตัวเองได้ดี เหมาะกับโจทย์ที่ท้าทายขึ้น','ลองช่วยเพื่อนหนึ่งคนต่อสัปดาห์ การอธิบายจะทำให้คุณเก่งขึ้นอีก'],
+'10':['มือโปรสายเดี่ยว','คิดและแก้โจทย์ได้ดี ถ้าแบ่งปันวิธีคิดด้วย ทีมจะไปได้ไกลขึ้น','เล่าวิธีคิดของคุณให้เพื่อนฟังสัปดาห์ละหนึ่งข้อ'],
+'01':['นักสู้พลังทีม','มีวินัย กล้าถาม และทำงานกับคนอื่นได้ดี เติมพื้นฐานอีกนิดจะไปได้ไกล','จับคู่กับเพื่อนที่พื้นฐานแน่น แล้วฝึกด้วยกันทุกสัปดาห์'],
+'00':['นักสำรวจหน้าใหม่','ทุกคนเริ่มจากก้าวแรก วิชานี้เริ่มจากพื้นฐานไปด้วยกัน','ฝึกวันละ 15 นาที และถามทันทีที่งง']};
+
+let S={i:-1,A:Array(N).fill(null),v:'pick'};
+const enter=id=>{setC(id);S={ad:S.ad,adOk:S.adOk,c:id,i:-1,A:Array(N).fill(null),v:'start',...deal()};build()};
+const hs=(q,r)=>!r||r.k?20:r.o===q.c?(r.u?100:60):(r.u?0:20);
+const score=s=>Q.map((q,i)=>q.s===s?[q.x,s===1?hs(q,S.A[i]):S.A[i]?q.p[S.A[i].o]:0]:0).filter(Boolean);
+const avg=d=>d.reduce((a,b)=>a+b[1],0)/d.length;
+const typ=()=>{const h=avg(score(1)),f=avg(score(2)),k=(+(h>=60))+''+(+(f>=60)),dh=Math.abs(h-60),df=Math.abs(f-60);let m='';
+ if(Math.min(dh,df)<=6)m=dh<=df?(+!+k[0])+k[1]:k[0]+(+!+k[1]);return{h,f,k,m}};
+const radar=(d,t)=>{const c=[170,140],R=88,P=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/5;return[c[0]+r*Math.cos(a),c[1]+r*Math.sin(a)]},pl=f=>d.map((e,i)=>P(i,f(e)).map(n=>n.toFixed(1)).join()).join(' ');
+ return`<svg class="rad" viewBox="0 0 340 262" role="img" aria-label="${t}: ${d.map(e=>e[0]+' '+e[1]).join(', ')}" font-size="15">${[.25,.5,.75,1].map(k=>`<polygon points="${pl(()=>R*k)}" fill="none" stroke="var(--line)"/>`).join('')}<polygon points="${pl(e=>Math.max(R*e[1]/100,4))}" fill="#f0c040" fill-opacity=".55" stroke="#c99612" stroke-width="3" stroke-linejoin="round"/>${d.map((e,i)=>{const p=P(i,R+16);return`<text x="${p[0].toFixed(0)}" y="${(p[1]+(i===0?-2:i===2||i===3?12:5)).toFixed(0)}" text-anchor="${i===0?'middle':i<3?'start':'end'}" fill="currentColor">${e[0]}</text>`}).join('')}</svg>`};
+const mini=(d,t)=>`<svg data-d="${d.map(e=>e[1])}" data-l="${d.map(e=>e[0])}" role="img" aria-label="${t}: ${d.map(e=>e[0]+' '+(e[1]>=70?'เด่น':e[1]>=40?'กลาง':'ควรเติม')).join(', ')}"></svg>`;
+/* วาด radar ตามขนาดช่องจริง ตัวหนังสือจึงอ่านออกทุกจอ */
+const fit=()=>document.querySelectorAll('.rr svg').forEach(g=>{const W=g.clientWidth,H=g.clientHeight;if(!W||!H)return;const d=g.dataset.d.split(','),l=g.dataset.l.split(','),wide=W>=270,F=wide?(H>260?17:15):13,
+ R=Math.max(18,Math.min((H-F*3.6)/1.81,wide?(W/2-F*5.7)/.95:(W/2-46)/.95)),cx=W/2,cy=(H-1.81*R)/2+R+F*.1,P=(i,q)=>{const a=-Math.PI/2+i*2*Math.PI/5;return[cx+q*Math.cos(a),cy+q*Math.sin(a)]},pl=f=>d.map((e,i)=>P(i,f(+e)).map(n=>n.toFixed(1)).join()).join(' ');
+ g.setAttribute('viewBox',`0 0 ${W} ${H}`);g.innerHTML=[.33,.66,1].map(k=>`<polygon points="${pl(()=>R*k)}" fill="none" stroke="var(--line)" stroke-width="1.3"/>`).join('')+`<polygon points="${pl(e=>Math.max(R*e/100,5))}" fill="#f0c040" fill-opacity=".6" stroke="#c99612" stroke-width="2.5" stroke-linejoin="round"/>`+l.map((n,i)=>{const p=P(i,R);let x=p[0],y=p[1],A='middle';
+  if(i===0)y-=F*.6;else if(i===2||i===3){y+=F*1.35;if(!wide){A=i===2?'start':'end';x=cx+(i===2?5:-5)}}else if(wide){A=i===1?'start':'end';x+=i===1?8:-8;y+=F*.3}else{A=i===1?'end':'start';x=i===1?W-1:1;y-=F*.75}
+  return`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${A}" font-size="${F}" fill="currentColor">${n}</text>`}).join('')});
+/* รหัสผล: รหัสนักศึกษา-12 ตัวอักษร ใช้ส่งให้อาจารย์เพื่อจัดกลุ่ม (ย่อข้อมูล ไม่ใช่การเข้ารหัสลับ) */
+const AB='23456789ABCDEFGHJKLMNPQRSTUVWXYZ',HL=[0,20,60,100],SL=[10,40,70,100],
+ enc=(n,k)=>{let o='';while(k--){o=AB[n%32]+o;n=Math.floor(n/32)}return o},dec=t=>[...t].reduce((a,c)=>a*32+AB.indexOf(c),0),
+ chk=(id,n)=>{let h=7;for(const c of id+'/'+n)h=(h*31+c.charCodeAt(0))%1021;return enc(h,2)},
+ RX=[...Array(5).fill(4),...Array(5).fill(4),...Array(5).fill(2),3,3,3,4,6,256,8],
+ code9=()=>{const d=[...score(1).map(e=>HL.indexOf(e[1])),...score(2).map(e=>SL.indexOf(e[1])),...S.A.slice(15).map(a=>a.o),...S.A.slice(0,3).map(a=>a.o),Math.min(S.r||1,4)-1,S.A[3].o,S.A[4].o,C.no],n=d.reduce((a,v,i)=>a*RX[i]+v,0);return enc(n,10)+chk(S.id,n)},
+ read=(id,c)=>{let n=dec(c.slice(0,10));if(chk(id,n)!==c.slice(10))return null;const d=[];for(let i=RX.length-1;i>=0;i--){d[i]=n%RX[i];n=Math.floor(n/RX[i])}if(n)return null;return{id,h:d.slice(0,5).map(i=>HL[i]),f:d.slice(5,10).map(i=>SL[i]),t:d.slice(10,15).map(i=>1-i),b:d.slice(15,18),r:d[18]+1,j:d[19],sk:SK.filter((_,i)=>d[20]>>i&1),c:d[21]}};
+/* จัดกลุ่ม startup: 3 บทบาท คิดจากทักษะที่วัดได้เป็นหลัก สไตล์มีน้ำหนักน้อย */
+const RO=[
+ {n:'ผู้สร้าง',e:'Builder',j:'ทำต้นแบบ',w:s=>[...C.hard.map((h,i)=>[h.x,s.h[i],C.w[i]]),[C.exl,s.b[0]*50,.15]]},
+ {n:'ผู้เชื่อมลูกค้า',e:'Connector',j:'คุยกับผู้ใช้และนำเสนอ',w:s=>[['สื่อสาร',s.f[3],.4],['กล้าถาม',s.f[4],.3],['ชอบลองของใหม่',s.t[0]*100,.1],['ได้พลังจากผู้คน',s.t[2]*100,.1],['ประนีประนอม',s.t[3]*100,.1]]},
+ {n:'ผู้ขับเคลื่อน',e:'Driver',j:'วางแผนและคุมงานให้เสร็จ',w:s=>[['วางแผน',s.f[0],.4],['ไม่ยอมแพ้',s.f[1],.25],['ทีมเวิร์ก',s.f[2],.25],['เป็นระเบียบ',s.t[1]*100,.1]]}];
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,sd=a=>{const m=mean(a);return Math.sqrt(mean(a.map(x=>(x-m)**2)))};
+const prep=s=>({...s,H:mean(s.h),F:mean(s.f),R:RO.map(o=>o.w(s).reduce((a,e)=>a+e[1]*e[2],0))});
+const PM=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+/* เลือกบทบาทที่เหมาะที่สุด คนที่ 4 เป็นตัวเสริมในบทบาทที่กลุ่มยังอ่อน */
+const cast=g=>{let B0=null;const use=(m,x)=>{for(const p of PM){const k=m.map((s,i)=>s.R[p[i]]);if(m.length<3){}const v=mean(k)+.6*Math.min(...k);if(!B0||v>B0.v){const rs=m.map((s,i)=>[s,p[i]]);if(x){const w=k.indexOf(Math.min(...k));rs.push([x,p[w],1])}B0={v,rs}}}};
+ if(g.length<=3)use(g);else g.forEach((x,i)=>use(g.filter((_,j)=>j!==i),x));return B0};
+let CV=new Map();const cv=g=>{const k=g.map(s=>s.id).sort().join();let v=CV.get(k);if(v===undefined){v=cast(g).v;CV.set(k,v)}return v};
+const cost=(G,sep)=>{let v=0,p=0;for(const g of G){v+=cv(g);const h=g.map(s=>s.H),rg=Math.max(...h)-Math.min(...h);p+=.4*Math.max(0,rg-60);if(!g.some(s=>s.b[1]===0))p+=30;if(g.length>1)v+=8*(new Set(g.map(s=>s.j)).size-1)/(g.length-1);v+=1.5*Math.min(6,new Set(g.flatMap(s=>s.sk)).size);
+  for(const[a,b]of sep)if(g.some(s=>s.id===a)&&g.some(s=>s.id===b))p+=1000}
+ return(v-p)/G.length-.8*sd(G.map(g=>mean(g.map(s=>s.H))))-.4*sd(G.map(g=>mean(g.map(s=>s.F))))};
+const sizes=n=>{if(n<6)return n===4?[4]:n===5?[3,2]:[n];const k=Math.floor(n/3),a=Array(k).fill(3);for(let i=0;i<n%3;i++)a[i]=4;return a};
+const group=(L,sep,seed)=>{let q=seed*9301+49297;const rnd=()=>(q=(q*16807)%2147483647)/2147483647,Z=sizes(L.length),runs=L.length>90?2:L.length>45?5:14;let best=null;CV=new Map();L=[...L].sort((a,b)=>a.id<b.id?-1:1);
+ for(let t=0;t<runs;t++){const a=[...L];for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}let i=0;const G=Z.map(z=>a.slice(i,i+=z));let c=cost(G,sep),up=1,lim=L.length>90?3:8;
+  while(up&&lim--){up=0;for(let x=0;x<G.length;x++)for(let y=x+1;y<G.length;y++)for(let m=0;m<G[x].length;m++)for(let n=0;n<G[y].length;n++){[G[x][m],G[y][n]]=[G[y][n],G[x][m]];const d=cost(G,sep);if(d>c+1e-9){c=d;up=1}else[G[x][m],G[y][n]]=[G[y][n],G[x][m]]}}
+  if(!best||c>best.c)best={c,G:G.map(g=>g.map(s=>s.id))}}
+ return best.G};
+
+const why=(s,k)=>{const w=RO[k].w(s).filter(e=>e[1]>=60).sort((a,b)=>b[1]*b[2]-a[1]*a[2]).slice(0,3).map(e=>e[0]);return s.R[k]>=60?'เด่นเรื่อง '+w.join(', '):w.length?'มีพื้นฐาน '+w.join(', ')+' แต่ยังต้องฝึกบทบาทนี้':'ยังใหม่กับบทบาทนี้ ควรมีคนช่วยเริ่มต้น'};
+const gwhy=g=>{const c=cast(g).rs,ok=[0,1,2].filter(k=>c.some(e=>e[1]===k&&e[0].R[k]>=60)),gap=AX.filter(a=>g.every(s=>a[1](s)<60)).map(a=>a[0]),
+  tch=AX.map(a=>{const v=[...g].sort((x,y)=>a[1](y)-a[1](x));return[a[0],a[1](v[0])-a[1](v[v.length-1]),v[0].id]}).filter(e=>e[1]>=60).slice(0,3).map(e=>e[0]);
+ const miss=[0,1,2].filter(k=>!ok.includes(k)).map(k=>RO[k].n),notes=[];
+ if(miss.length)notes.push('บทบาทที่ยังไม่แข็ง: '+miss.join(', '));if(gap.length)notes.push('ยังไม่มีคนเด่นเรื่อง '+gap.join(', '));if(!g.some(s=>s.b[1]===0))notes.push('ไม่มีใครใช้โน้ตบุ๊กหรือคอมพิวเตอร์');
+ const tm=g.map(s=>s.b[2]);if(Math.max(...tm)-Math.min(...tm)===2)notes.push('เวลาฝึกต่างกันมาก ควรตกลงเวลานัดก่อน');
+ return[(miss.length?`มีคนเด่นใน ${ok.length} จาก 3 บทบาท`:'มีคนเด่นครบทั้ง 3 บทบาท')+(tch.length?' สอนกันเองได้เรื่อง '+tch.join(', '):'')+(()=>{const n=new Set(g.map(s=>s.j)).size,k=[...new Set(g.flatMap(s=>s.sk))];return(n>1?` มาจาก ${n} สาขา`:'')+(k.length?' ทักษะพิเศษรวม: '+k.join(', '):'')})(),notes.length?notes.join(' · '):'ไม่มีจุดเสี่ยงเด่นชัดจากแบบสำรวจ']};
+const parse=x=>{const M=new Map(),bad=[],U=x.toUpperCase();let dup=0,oth=0;for(const m of U.matchAll(/(\d{10})\s*[-–]\s*([0-9A-Z]{4,16})/g)){const s=/^[2-9A-HJ-NP-Z]{12}$/.test(m[2])?read(m[1],m[2]):null;if(!s){bad.push(m[1]);continue}if(s.c!==C.no){oth++;continue}if(M.has(s.id)){dup++;if(M.get(s.id).r<=s.r)continue}M.set(s.id,s)}return{L:[...M.values()].map(prep),bad:bad.filter(b=>!M.has(b)),dup,oth}};
+const seps=x=>x.split(/\n/).map(l=>l.match(/\d{10}/g)||[]).flatMap(a=>a.flatMap((p,i)=>a.slice(i+1).map(q=>[p,q])));
+const sample=N0=>{let q=2569;const rn=n=>(q=(q*16807)%2147483647)%n,o=[];for(let i=1;i<=N0;i++){const id='69000000'+String(i).padStart(2,'0'),lv=rn(3),d=[...Array.from({length:5},()=>Math.min(3,Math.max(0,lv+rn(3)-(lv?0:0)))),...Array.from({length:5},()=>1+rn(3)),...Array.from({length:5},()=>rn(2)),Math.min(2,lv),rn(5)?0:2,rn(3),0,C.no===2?rn(5):C.no?rn(4)+1:0,(1<<rn(8))|(rn(2)?1<<rn(8):0),C.no],n=d.reduce((a,v,k)=>a*RX[k]+v,0);o.push(id+'-'+enc(n,10)+chk(id,n))}return o.join('\n')};
+const PH='72ac6f90206c3bf47681a51f18592c604a7a6b990cc66a2cf0aebd68b249e4cb';
+const pass=async p=>{const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(p),'PBKDF2',false,['deriveBits']),b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode('GNR1007-precheck-teacher'),iterations:150000},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')===PH};
+const copy=async(t,b)=>{const o=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='คัดลอกแล้ว'}catch(e){const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();let k=0;try{k=document.execCommand('copy')}catch(_){}x.remove();b.textContent=k?'คัดลอกแล้ว':'คัดลอกไม่ได้ กรุณาเลือกข้อความเอง'}setTimeout(()=>{b.textContent=o},1800)};
+const adm=()=>S.ad||(S.ad={txt:'',sep:'',term:'',seed:1,G:null,pk:null,tab:'o',msg:''});
+const typN=s=>T[(+(s.H>=60))+''+(+(s.F>=60))][0];
+const how=(q,r)=>r.k?'ยังไม่เคยเรียน':r.o===q.c?(r.u?'รู้จริง':'เดาถูก'):(r.u?'เข้าใจผิดแต่มั่นใจ ควรช่วยก่อน':'รู้ตัวว่ายังไม่รู้');
+const bankHTML=()=>`${S.done?`<h3>รอบที่เพิ่งเล่นบนเครื่องนี้</h3><div style="overflow-x:auto"><table><thead><tr><th>แกน (ชุด)</th><th>คำตอบ</th><th>เฉลย</th><th>ผล</th></tr></thead><tbody>${Q.map((q,i)=>q.s===1?`<tr><td>${q.x} (${q.n})</td><td>${S.A[i].k?'ข้าม':q.a[S.A[i].o]}</td><td>${q.a[q.c]}</td><td>${how(q,S.A[i])} (${hs(q,S.A[i])})</td></tr>`:q.s===2?`<tr><td>${q.x} (${q.n})</td><td>${q.a[S.A[i].o]}</td><td>ไม่มีถูกผิด</td><td>${q.p[S.A[i].o]}</td></tr>`:'').join('')}</tbody></table></div>`:''}<h3 style="margin-top:20px">คลังคำถาม ${C.id} 45 ข้อ</h3>${B.filter(b=>b.s).map(b=>`<h3 style="font-size:17px;margin-top:16px">${b.x}</h3><ol style="margin:4px 0;padding-inline-start:22px">${b.k.map(k=>`<li style="margin-bottom:8px">${k[0]}${k[2]&&(k[2][1]==='p'||k[2].includes('แบตเตอรี่'))?k[2]:''}<div class="s" style="margin:0">${b.s===1?`เฉลย: ${k[1][0]} · ตัวลวง: ${k[1].slice(1).join(', ')}`:b.s===2?k[1].map((a,i)=>a+' ('+PT[i]+')').join(' · '):k[1].join(' หรือ ')}</div></li>`).join('')}</ol>`).join('')}`;
+const TT={'11':'ให้โจทย์ท้าทายขึ้น และชวนเป็นพี่เลี้ยงในทีม','10':'ให้บทบาทอธิบายวิธีคิดให้เพื่อน และฝึกนำเสนอสั้นๆ','01':'ปูพื้นฐานเพิ่มด้วยโจทย์สั้น จับคู่กับคนที่พื้นฐานแน่น','00':'แบ่งงานเป็นชิ้นเล็ก ติดตามทุกสัปดาห์ ชมเมื่อทำสำเร็จ'};
+const over=L=>{const K=['11','10','01','00'].map(k=>[k,L.filter(s=>(+(s.H>=60))+''+(+(s.F>=60))===k)]).filter(e=>e[1].length),avg1=m=>AX.map(a=>[a[0],mean(m.map(a[1]))]),cnt=(m,f)=>{const c={};m.flatMap(f).forEach(x=>c[x]=(c[x]||0)+1);return Object.entries(c).sort((a,b)=>b[1]-a[1])};
+ const all=avg1(L).sort((a,b)=>b[1]-a[1]);
+ return`<h2>ห้องนี้มี ${L.length} คน แบ่งได้ ${K.length} กลุ่มลักษณะ</h2><p class="s">ทั้งห้องเด่นเรื่อง ${all.slice(0,2).map(e=>e[0]).join(', ')} และควรเติมเรื่อง ${all.slice(-2).reverse().map(e=>e[0]).join(', ')} · สาขา: ${cnt(L,s=>[MJ[s.j]]).map(e=>e[0]+' '+e[1]).join(', ')}</p><div class="gs">${K.map(([k,m])=>{const a=avg1(m).sort((x,y)=>y[1]-x[1]),hi=a.filter(e=>e[1]>=60).slice(0,3),lo=a.filter(e=>e[1]<60).slice(-3).reverse(),sk=cnt(m,s=>s.sk).slice(0,4);
+ return`<section class="g"><h3>${T[k][0]} · ${m.length} คน</h3><div class="ov"><div class="barw"><i style="width:${(m.length/L.length*100).toFixed(0)}%"></i></div><p><b>เด่น:</b> ${hi.length?hi.map(e=>e[0]).join(', '):'ยังไม่มีเรื่องที่เด่นชัดทั้งกลุ่ม'}</p><p><b>ควรเติม:</b> ${lo.length?lo.map(e=>e[0]).join(', '):'พื้นฐานพร้อมทุกเรื่อง'}</p><p><b>ทักษะพิเศษ:</b> ${sk.length?sk.map(e=>e[0]+' '+e[1]).join(', '):'ยังไม่ได้ระบุ'}</p><p><b>วิธีสอน:</b> ${TT[k]}</p><p class="ids">${m.map(s=>s.id).join(' ')}</p></div></section>`}).join('')}</div><p class="s">กลุ่มลักษณะใช้วางแผนสอน ส่วนทีมทำงานควรผสมคนจากหลายกลุ่ม ไม่ควรประกาศชื่อกลุ่มลักษณะให้นักศึกษาเห็น</p>`};
+const admin=()=>{const a=adm(),P=parse(a.txt),I=new Map(P.L.map(s=>[s.id,s])),G=(a.G||[]).map(g=>g.map(i=>I.get(i)).filter(Boolean)).filter(g=>g.length);
+ let h=`<div class="nav"><h2>ส่วนอาจารย์ ${C.id}</h2>${[['o','ภาพรวมห้อง'],['g','จัดทีม 3 คน'],['b','คลังคำถามและเฉลย']].map(t=>`<button class="lnk" type="button" data-a="t${t[0]}" aria-current="${a.tab===t[0]}">${t[1]}</button>`).join('')}<button class="lnk" type="button" data-a="out">ออก</button></div>`;
+ if(a.tab==='b')return h+bankHTML();
+ h+=`<div class="frm"><div><label for="ax">วางรหัสผลของนักศึกษาทั้งห้อง</label><textarea id="ax" rows="7" placeholder="6900000001-ABCDEFGHJ"></textarea><p class="s" style="margin:0">คัดลอกทั้งคอลัมน์ “รหัสผล” จาก Google Sheet หรือข้อความจาก LINE มาวางได้เลย ถ้าคนเดิมส่งหลายครั้งจะใช้รอบแรก</p></div><div><label for="at">ภาคเรียน</label><input id="at" placeholder="เช่น 2/2569"><label for="as" style="margin-top:10px">คนที่ไม่ควรอยู่กลุ่มเดียวกัน</label><textarea id="as" rows="3" placeholder="6900000001 6900000002"></textarea><p class="s" style="margin:0">บรรทัดละชุด เว้นว่างได้</p></div></div><div class="bt"><button class="go" type="button" data-a="mk" style="align-self:auto">${G.length?'วิเคราะห์ใหม่จากข้อมูลนี้':'วิเคราะห์ห้องและจัดทีม'}</button>${G.length?(a.tab==='g'?'<button class="alt" type="button" data-a="re">ขอทีมแบบอื่น</button>':''):'<button class="alt" type="button" data-a="sm" data-n="15">ตัวอย่าง 15 คน</button><button class="alt" type="button" data-a="sm" data-n="40">ตัวอย่าง 40 คน</button>'}<span role="status">${a.msg}</span></div>`;
+ if(!G.length)return h;if(a.tab==='o')return h+over(P.L);
+ return h+`<h2>ทีม startup ${C.id}${a.term?' ภาค '+a.term.replace(/[&<>"']/g,''):''}</h2><p class="s">แตะ 2 คนต่างกลุ่มเพื่อสลับกัน เหตุผลจะคำนวณใหม่ทันที</p><div class="gs">${G.map((g,i)=>{const w=gwhy(g);return`<section class="g"><h3>ทีม ${i+1}</h3>${cast(g).rs.sort((x,y)=>x[1]-y[1]).map(([s,k,x])=>`<button class="m" type="button" data-s="${s.id}" aria-pressed="${a.pk===s.id}"><b>${RO[k].n}${x?' (เสริม)':''} · ${RO[k].e}</b><span>${s.id}</span><small>${why(s,k)}</small><small>${MJ[s.j]}${s.sk.length?' · '+s.sk.join(', '):''}</small></button>`).join('')}<p><b>เหตุผล:</b> ${w[0]}</p><p><b>ควรดูแล:</b> ${w[1]}</p></section>`}).join('')}</div>
+<div class="bt"><button class="go" type="button" data-a="ca" style="align-self:auto">คัดลอกประกาศให้นักศึกษา</button><button class="alt" type="button" data-a="ct">คัดลอกตารางไป Google Sheets</button></div>
+<h3 style="margin-top:18px">วิธีที่ระบบใช้เลือก</h3><ol style="padding-inline-start:22px;margin-top:6px"><li>ให้แต่ละกลุ่มมีคนเหมาะกับ 3 บทบาท โดยดันบทบาทที่อ่อนที่สุดของกลุ่มให้สูงขึ้น</li><li>ให้พื้นฐาน hard skill และ soft skill ของทุกกลุ่มใกล้เคียงกัน</li><li>กระจายสาขาและทักษะพิเศษ และเลี่ยงทีมที่พื้นฐานต่างกันสุดขั้ว</li><li>ให้มีคนใช้โน้ตบุ๊กหรือคอมพิวเตอร์อย่างน้อย 1 คน และแยกคนที่ระบุไว้</li></ol><p class="s">ถ้าจำนวนคนหาร 3 ไม่ลงตัว บางกลุ่มจะมี 4 คน บทบาทเป็นจุดเริ่มต้น ควรสลับกันทุก 2 สัปดาห์ และทุกคนต้องได้ลงมือทำต้นแบบ</p>`};
+const thd=t=>new Date(t).toLocaleDateString('th-TH-u-ca-buddhist',{day:'numeric',month:'short',year:'numeric'});
+/* ฉากก่อสร้าง */
+const G=510,H=20;let shown=0,scn='';
+const stage=()=>{if(scn===C.sc)return;scn=C.sc;shown=0;const bg='<circle cx="70" cy="54" r="26" fill="#ffe3a0"/>';
+$('svg').innerHTML=C.sc==='tower'?`<defs><linearGradient id="gl" x2="1"><stop stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient></defs><circle cx="80" cy="150" r="34" fill="#ffe3a0"/><path d="M0 430h40v-60h46v40h34v-86h40v110h50v-50h54v30h40v-74h44v90h52v90H0z" fill="#3b5fa6"/><path d="M0 470h60v-36h50v36h170v-54h56v54h64v60H0z" fill="#284a8c"/><g id="cam"><g id="crane"><path d="M322 0V900M338 0V900" stroke="#e2a91e" stroke-width="4"/><path d="${Array.from({length:45},(_,i)=>`M322 ${i*20}L338 ${i*20+20}`).join('')}" stroke="#e2a91e" stroke-width="2"/><path d="M110 0H382M330-34L140 0M330-34L380 0M330-34V0" stroke="#f0c040" stroke-width="5" fill="none"/><rect x="360" y="0" width="24" height="20" fill="#6b7690"/><rect x="314" y="2" width="32" height="24" rx="3" fill="#f7d774"/><path d="M190 0V22" stroke="#dfe6f5" stroke-width="2"/><path d="M183 22h14v5h-14z" fill="#dfe6f5"/></g><g id="fl"></g><rect y="${G}" width="400" height="500" fill="#6e4f34"/><rect y="${G}" width="400" height="9" fill="#8f6a47"/><path d="M24 ${G}v-24h44v24zM28 ${G-24}l18-12 18 12" fill="#f0c040"/></g>`:C.sc==='pcb'?`${bg}<path d="M0 470h400v90H0z" fill="#1a3a7a"/><g id="cam"><rect x="32" y="70" width="336" height="430" rx="16" fill="#0f5a3c"/><rect x="40" y="78" width="320" height="414" rx="11" fill="#177a50"/>${[[54,92],[346,92],[54,478],[346,478]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#0e2050" stroke="#f0c040" stroke-width="3"/>`).join('')}<path d="${Array.from({length:19},(_,n)=>{const a=cell(n),b=cell(n+1);return`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`}).join('')}" stroke="#2f9a6b" stroke-width="5"/><g id="fl"></g></g>`:`${bg}<path d="M0 498h400v62H0z" fill="#3f7a4a"/><g id="cam"><path d="M200 34L372 104H28z" fill="#c8553d"/><path d="M200 34L372 104h-60z" fill="#a8432f"/><rect x="44" y="100" width="312" height="400" fill="#eef1f8"/><rect x="300" y="100" width="56" height="400" fill="#000" opacity=".08"/>${Array.from({length:20},(_,n)=>{const p=cell(n);return`<rect x="${p[0]-30}" y="${p[1]-30}" width="60" height="60" rx="5" fill="#22386d"/>`}).join('')}<g id="fl"></g></g>`};
+const cell=n=>{const r=Math.floor(n/4),c=r%2?3-n%4:n%4;return[89+c*74,460-r*78]};
+const part=n=>{const[x,y]=cell(n),k=n%5;if(C.sc==='pcb'){const p=n?cell(n-1):null;const dx=p?Math.sign(x-p[0])*23:0,dy=p?Math.sign(y-p[1])*23:0;return(p?`<path d="M${p[0]+dx} ${p[1]+dy}L${x-dx} ${y-dy}" stroke="#f0c040" stroke-width="4"/>`:'')+[`<rect x="${x-22}" y="${y-9}" width="44" height="18" rx="7" fill="#e8cfa0"/><path d="M${x-12} ${y-9}v18M${x-3} ${y-9}v18M${x+6} ${y-9}v18" stroke="#8a3b2a" stroke-width="4"/>`,`<circle cx="${x}" cy="${y}" r="16" fill="#ff6b5a"/><circle cx="${x-5}" cy="${y-5}" r="5" fill="#fff" opacity=".7"/>`,`<rect x="${x-14}" y="${y-19}" width="28" height="38" rx="5" fill="#2b4fa8"/><rect x="${x+4}" y="${y-19}" width="7" height="38" fill="#dfe6f5"/>`,`<rect x="${x-20}" y="${y-15}" width="40" height="30" rx="3" fill="#1b2130"/><path d="M${x-13} ${y-15}v-6M${x} ${y-15}v-6M${x+13} ${y-15}v-6M${x-13} ${y+15}v6M${x} ${y+15}v6M${x+13} ${y+15}v6" stroke="#dfe6f5" stroke-width="4"/><circle cx="${x-13}" cy="${y-8}" r="2.5" fill="#dfe6f5"/>`,`<path d="M${x-16} ${y+13}v-13a16 16 0 0 1 32 0v13z" fill="#1b2130"/><path d="M${x-9} ${y+13}v8M${x} ${y+13}v8M${x+9} ${y+13}v8" stroke="#dfe6f5" stroke-width="3"/>`][k]}
+ return`<rect x="${x-30}" y="${y-30}" width="60" height="60" rx="5" fill="#ffd977"/>`+[`<path d="M${x} ${y-30}v14" stroke="#16306c" stroke-width="3"/><path d="M${x-15} ${y}l7-16h16l7 16z" fill="#16306c"/><circle cx="${x}" cy="${y+4}" r="5" fill="#fff"/>`,`<g fill="#16306c"><ellipse cx="${x}" cy="${y-12}" rx="6" ry="10"/><ellipse cx="${x+11}" cy="${y+5}" rx="6" ry="10" transform="rotate(120 ${x+11} ${y+5})"/><ellipse cx="${x-11}" cy="${y+5}" rx="6" ry="10" transform="rotate(-120 ${x-11} ${y+5})"/></g><circle cx="${x}" cy="${y}" r="4" fill="#c8553d"/>`,`<rect x="${x-18}" y="${y-10}" width="28" height="20" rx="4" fill="#16306c"/><path d="M${x+10} ${y-3}l10-6v18l-10-6z" fill="#16306c"/><circle cx="${x-4}" cy="${y}" r="5" fill="#8fb4ff"/>`,`<path d="M${x-11} ${y+8}h22l-4 16h-14z" fill="#c8553d"/><path d="M${x} ${y+8}c-2-14-14-16-16-18 12-2 16 6 16 10 0-8 6-18 16-18 0 10-8 18-16 26z" fill="#2f8f5b"/>`,`<rect x="${x-6}" y="${y-22}" width="12" height="30" rx="6" fill="#fff" stroke="#16306c" stroke-width="3"/><circle cx="${x}" cy="${y+13}" r="10" fill="#c8553d" stroke="#16306c" stroke-width="3"/><path d="M${x} ${y+8}v-18" stroke="#c8553d" stroke-width="4"/>`][k]};
+
+const floor=n=>{const s=Q[n].s,y=G-H*(n+1),x=s===0?100:112,w=s===0?180:156,c=['#a9b0bf','#dfe5f0','#f4efe2','#ffffff'][s];if(C.sc!=='tower')return part(n);
+ let g=`<rect x="${x}" y="${y}" width="${w}" height="${H}" fill="${c}"/>`;
+ if(s===0)g+=`<path d="M${x+20} ${y}v${H}M${x+90} ${y}v${H}M${x+160} ${y}v${H}" stroke="#7d8598" stroke-width="5"/>`;
+ else for(let k=0;k<6;k++)g+=`<rect x="${x+9+k*24}" y="${y+5}" width="17" height="12" rx="1" fill="${(n*3+k*5)%4?(s===1?'#5577b8':'#f0c040'):'#2b478a'}"/>`;
+ return g+`<rect x="${x}" y="${y}" width="${w}" height="${H}" fill="url(#gl)"/><path d="M${x} ${y+H-1}h${w}" stroke="#8390ad" stroke-width="2"/>`};
+const scene=n=>{if(!C)return;stage();while(shown>n)$('fl').lastChild.remove(),shown--;while(shown<n){const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','fl');g.innerHTML=floor(shown++);$('fl').append(g)}
+ const top=G-H*n,mob=$('scene').clientHeight<300;$('svg').setAttribute('viewBox',mob?'0 0 400 210':'0 0 400 560');
+ if(C.sc==='tower'){$('crane').style.transform=`translateY(${top-62}px)`;$('cam').style.transform=`translateY(${mob?-Math.min(325,top-112):0}px)`}else $('cam').style.transform=`translateY(${mob?105-cell(Math.max(0,n-1))[1]:0}px)`};
+addEventListener('resize',fit);const ro=new ResizeObserver(()=>{scene(S.A.filter(Boolean).length);fit()});ro.observe($('scene'));
+/* หน้าจอ */
+const opt=(l,i,on)=>`<button type="button" data-o="${i}" aria-pressed="${on}">${l}</button>`;
+let lock=0;
+function draw(f=1){lock=0;scene(S.A.filter(Boolean).length);const v=$('v');document.body.classList.toggle('rep',S.v==='end');document.body.classList.toggle('adm',S.v==='adm');
+ document.body.classList.toggle('pick',S.v==='pick');
+ if(S.v==='pick'&&LINK_ONLY){v.innerHTML='<h1>รู้จักตัวเองก่อนเรียน</h1><p class="lead">กรุณาเปิดจากลิงก์ของวิชาที่อาจารย์ผู้สอนส่งให้ ถ้ายังไม่ได้รับลิงก์ โปรดสอบถามอาจารย์ผู้สอน</p>';return}
+ if(S.v==='pick'){v.innerHTML=`<h1>รู้จักตัวเองก่อนเรียน</h1><p class="lead">เลือกวิชาที่คุณกำลังจะเรียน แล้วตอบ 20 ข้อสั้นๆ ใช้เวลาประมาณ 6 นาที</p><div class="o">${Object.entries(CO).map(([k,c])=>`<button type="button" data-c="${k}"><b>${c.id} ${c.n}</b><br>${c.g}</button>`).join('')}</div>`;return}
+ if(S.v==='start')v.innerHTML=`<h1>${C.g}</h1><p class="lead">ตอบ 1 ข้อ ${C.u} ครบ 20 ข้อแล้วคุณจะรู้ว่าตัวเองเป็นผู้เรียนแบบไหนในวิชา ${C.id} ${C.n} ใช้เวลาประมาณ 6 นาที</p><label for="sid">รหัสนักศึกษา 10 หลัก</label><input id="sid" inputmode="numeric" maxlength="10" autocomplete="off"><p class="err" id="er" role="alert"></p><p class="s">ผลใช้เพื่อปรับการสอนและจัดกลุ่มทำงาน ไม่มีผลต่อเกรด เห็นได้เฉพาะคุณกับอาจารย์ผู้สอน และเลือกไม่ทำได้</p><button class="go" type="button" data-a="go">ยินยอมและเริ่มสร้าง</button><p class="s" style="margin:18px 0 6px">${SHEET_URL?'เมื่อตอบครบ ผลจะส่งให้อาจารย์ผู้สอนอัตโนมัติ':'หน้านี้ไม่ส่งคำตอบเอง ผลจะถึงอาจารย์เมื่อคุณส่ง “รหัสผล” ให้'}</p><div style="display:flex;flex-wrap:wrap;gap:0 24px"><button class="skip" type="button" data-a="demo" style="margin:0">ดูหน้ารายงานตัวอย่าง</button><button class="skip" type="button" data-a="lock" style="margin:0">สำหรับอาจารย์</button>${LINK_ONLY?'':'<button class="skip" type="button" data-a="pick" style="margin:0">เปลี่ยนวิชา</button>'}</div>`;
+ else if(S.v==='q'){const q=Q[S.i],r=S.A[S.i]||S.d;
+  v.innerHTML=`<div class="p"><button class="back" type="button" data-a="back">ย้อนกลับ</button><span>${C.st[q.s]} · ข้อ ${S.i+1} จาก ${N}</span></div><h2>${q.q}</h2>${q.h||''}<div class="${q.t?'two big':q.m||q.a.length>4?'two mm':'o'}">${q.a.map((l,i)=>opt(l,i,!!r&&(q.m?!!(r.o>>i&1):r.o===i))).join('')}</div>${q.m?`<button class="go" type="button" data-a="mok" style="margin-top:18px">${r&&r.o?'ต่อไป':'ยังนึกไม่ออก ต่อไป'}</button>`:''}${q.s===1?(r&&r.o!=null?`<div class="sure"><b>ข้อนี้คุณ...</b><div class="two"><button type="button" data-u="1" aria-pressed="${r.u===1}">มั่นใจ</button><button type="button" data-u="0" aria-pressed="${r.u===0}">เดา</button></div></div>`:`<button class="skip" type="button" data-a="skip">ยังไม่เคยเรียนเรื่องนี้ ข้ามไปก่อน</button>`):''}`}
+ else if(S.v==='mid'){const s=Q[S.i].s,m=[['พร้อมเริ่มแล้ว','ต่อไปเป็นโจทย์สั้นๆ 5 ข้อ เดาได้ ข้ามได้ ขอแค่บอกตามจริง'],['ผ่านครึ่งทางแล้ว','นี่คือ hard skill ก่อนเรียนของคุณ ส่วนที่ยังแคบคือที่ว่างให้เติม'],['ใกล้เสร็จแล้ว','นี่คือ soft skill ของคุณ เหลืออีก 5 ข้อสุดท้าย แตะเร็วๆ ได้เลย']][s];
+  v.innerHTML=`<h1>${m[0]}</h1><p class="lead">${m[1]}</p>${s?radar(score(s),s===1?'Hard skill':'Soft skill'):''}<button class="go" type="button" data-a="next">สร้างต่อ</button>`}
+ else if(S.v==='lock')v.innerHTML=`<div class="p"><button class="back" type="button" data-a="home">กลับหน้าแรก</button></div><h2>ส่วนอาจารย์</h2><p class="lead">ภาพรวมห้อง จัดทีม startup และคลังคำถาม วิชา ${C.id}</p><label for="pw">รหัสผ่าน</label><input id="pw" type="password" autocomplete="off" style="max-width:300px;margin-top:6px"><p class="err" id="er" role="alert"></p><button class="go" type="button" data-a="open">เข้า</button>`;
+ else if(S.v==='adm'){const a=adm();v.innerHTML=admin();if(a.tab!=='b'){$('ax').value=a.txt;$('as').value=a.sep;$('at').value=a.term}}
+ else{const t=typ(),h=score(1),f2=score(2),all=[...h,...f2],best=all.reduce((a,b)=>b[1]>a[1]?b:a),low=h.reduce((a,b)=>b[1]<a[1]?b:a),X=T[t.k];
+  if(S.v==='end')v.innerHTML=`<article class="card"><header><div class="idr"><span>รหัสนักศึกษา <b>${S.id||'ไม่ได้ระบุ'}</b></span><span>${S.demo?'ข้อมูลตัวอย่าง':'ก่อนเรียน '+C.id+' · '+thd(S.t)}</span></div><h1>${X[0]}</h1><p>${X[1]}${t.m?` ผสม “${T[t.m][0]}”`:''}</p></header>
+<div class="rr"><figure><figcaption>Hard skill</figcaption>${mini(h,'Hard skill')}</figure><figure><figcaption>Soft skill</figcaption>${mini(f2,'Soft skill')}</figure></div>
+<dl class="fx" style="margin-block:0"><div><dt>จุดแข็ง</dt><dd>${best[1]>=60?best[0]:'ตอบตามจริงจนครบทุกข้อ'}</dd></div><div><dt>เติมก่อน</dt><dd>${low[1]<100?C.tip[low[0]]:'พร้อมแล้ว ลองโจทย์ที่ยากขึ้น'}</dd></div><div><dt>ภารกิจแรก</dt><dd>${X[2]}</dd></div></dl>
+<ul class="tr" aria-label="สไตล์ของคุณ">${Q.map((q,i)=>q.t?`<li>${q.t[S.A[i].o]}</li>`:'').join('')}</ul>
+<div class="ft">${SHEET_URL&&!S.demo?`<button type="button" class="pri" id="sb" data-a="send"></button>`:`<button type="button" class="pri" data-a="cc">คัดลอกรหัสผล</button>`}${C.url?`<a href="${C.url}" target="_blank" rel="noopener">เกมบทเรียน</a>`:`<button type="button" data-a="home">หน้าแรก</button>`}<button type="button" data-a="again">เล่นอีกรอบ</button><p><span class="k" id="sn">${SHEET_URL&&!S.demo?'รหัสผล':'ส่งรหัสผลให้อาจารย์'}</span> <b class="cd">${S.id}-${code9()}</b><span> · ผลนี้เป็นภาพคร่าวๆ ของวันนี้ ไม่ใช่ตัวตัดสิน</span></p></div></article>`;
+}
+ fit();if(S.v==='end')note();if(f){v.focus({preventScroll:true});scrollTo(0,0)}}
+const adv=()=>{S.d=null;if(S.i===N-1)S.v='end',S.done=1,S.t=Date.now();else if(END.includes(S.i))S.v='mid';else S.i++;draw();if(S.v==='end')send()};
+/* ส่งผลเข้า Google Sheet: ส่งครั้งเดียวต่อรอบ ถ้าไม่สำเร็จให้กดส่งใหม่หรือคัดลอกรหัสผล */
+const note=()=>{const b=$('sb');if(!b)return;const t=S.sent;b.textContent=t===2?'ส่งผลแล้ว':t===1?'กำลังส่ง...':t===-1?'ส่งอีกครั้ง':'ส่งผล';b.disabled=t>0;$('sn').textContent=t===2?'อาจารย์ได้รับผลแล้ว รหัสผล':t===-1?'ส่งไม่สำเร็จ กดส่งอีกครั้ง หรือส่งรหัสนี้ให้อาจารย์':'รหัสผล'};
+const send=async()=>{if(!SHEET_URL||S.demo||S.sent>0)return;const me=S,t=typ();me.sent=1;note();
+ const body={course:C.id,major:MJ[S.A[3].o],skills:SK.filter((_,i)=>S.A[4].o>>i&1),id:S.id,code:code9(),round:S.r||1,type:T[t.k][0],basic:Q.slice(0,3).map((q,i)=>q.a[S.A[i].o]),hard:score(1).map(e=>e[1]),soft:score(2).map(e=>e[1]),style:Q.slice(15).map((q,i)=>q.t[S.A[15+i].o]),
+  hardState:Q.slice(5,10).map((q,i)=>{const a=S.A[5+i];return a.k?'ข้าม':(a.o===q.c?'ถูก':'ผิด')+(a.u?'-มั่นใจ':'-เดา')}),sets:Q.slice(5).map(q=>q.n).join('')};
+ const c=new AbortController(),w=setTimeout(()=>c.abort(),25000);
+ try{const x=await fetch(SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:c.signal});me.sent=(await x.json()).ok?2:-1}catch(e){me.sent=-1}clearTimeout(w);if(S===me)note()};
+const save=r=>{if(lock)return;lock=1;S.A[S.i]=r;scene(S.A.filter(Boolean).length);setTimeout(adv,420)};
+$('v').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||lock)return;const d=b.dataset,q=Q[S.i];
+ if(d.c){enter(d.c);draw();return}
+ if(d.a==='pick'){C=null;scn='';S={ad:null,adOk:S.adOk,i:-1,A:Array(N).fill(null),v:'pick'};draw();return}
+ if(d.a==='mok'){save({o:(S.d||S.A[S.i]||{o:0}).o});return}
+ if(d.o!=null&&q.m){S.d={o:(S.d||S.A[S.i]||{o:0}).o^(1<<+d.o)};S.A[S.i]=null;draw(0);document.querySelector(`[data-o="${d.o}"]`).focus({preventScroll:true});return}
+ if(d.o!=null){const o=+d.o;if(q.s===1){S.A[S.i]=null;S.d={o};draw(0);document.querySelector('[data-u="1"]').focus({preventScroll:true})}
+  else{for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b);save({o})}}
+ else if(d.u!=null){b.setAttribute('aria-pressed',true);save({o:(S.d||S.A[S.i]).o,u:+d.u})}
+ else if(d.a==='skip')save({k:1});
+ else if(d.a==='go'){const x=$('sid').value.trim();if(!/^\d{10}$/.test(x)){$('er').textContent='รหัสนักศึกษาต้องเป็นตัวเลข 10 หลัก';$('sid').focus();return}S.id=x;S.demo=0;S.r=1;S.done=0;S.sent=0;S.i=0;S.v='q';draw()}
+ else if(d.a==='next'){S.i++;S.v='q';draw()}
+ else if(d.a==='send')send();
+ else if(d.a==='cc')copy(S.id+'-'+code9(),b);
+ else if(d.a==='lock'||d.a==='home'||d.a==='out'){S.v=d.a==='lock'?(S.adOk?'adm':'lock'):'start';if(d.a==='home'&&S.done)enter(cid());draw();if(S.v==='lock')$('pw').focus()}
+ else if(d.a==='open')unlock();
+ else if(d.a==='tg'||d.a==='tb'||d.a==='to'){adm().tab=d.a[1];draw()}
+ else if(d.a==='sm'){Object.assign(adm(),{txt:sample(+d.n),term:'ตัวอย่าง'});make(1)}
+ else if(d.a==='mk')make(1);else if(d.a==='re')make(adm().seed+1);
+ else if(d.s){const a=adm();if(!a.pk||a.pk===d.s)a.pk=a.pk?null:d.s;else{const x=a.G.findIndex(g=>g.includes(a.pk)),y=a.G.findIndex(g=>g.includes(d.s));if(x!==y){const p=a.pk;a.G=a.G.map(g=>g.map(i=>i===p?d.s:i===d.s?p:i));a.msg='สลับแล้ว'}a.pk=null}const y=scrollY;draw(0);scrollTo(0,y);document.querySelector(`[data-s="${d.s}"]`).focus({preventScroll:true})}
+ else if(d.a==='ca'||d.a==='ct'){const a=adm(),I=new Map(parse(a.txt).L.map(s=>[s.id,s])),G=a.G.map(g=>g.map(i=>I.get(i)).filter(Boolean)).filter(g=>g.length),C=G.map(g=>cast(g).rs.sort((x,y)=>x[1]-y[1]));
+  copy(d.a==='ca'?`ทีม startup ${C.id}${a.term?' ภาค '+a.term:''}\n\n`+C.map((c,i)=>`ทีม ${i+1}\n`+c.map(e=>`${e[0].id} · ${RO[e[1]].n} (${RO[e[1]].j})`).join('\n')).join('\n\n')+'\n\nบทบาทเป็นจุดเริ่มต้น สลับกันทุก 2 สัปดาห์ และทุกคนได้ลงมือทำต้นแบบ'
+   :['วิชา','ภาคเรียน','ทีม','รหัสนักศึกษา','บทบาท','type','สาขา','ทักษะพิเศษ','เหตุผลรายคน','เหตุผลกลุ่ม','ควรดูแล'].join('\t')+'\n'+C.flatMap((c,i)=>{const w=gwhy(G[i]);return c.map(e=>[C.id,"'"+a.term,i+1,e[0].id,RO[e[1]].n,typN(e[0]),MJ[e[0].j],e[0].sk.join(', '),why(e[0],e[1]),w[0],w[1]].join('\t'))}).join('\n'),b)}
+ else if(d.a==='demo'){S={...S,id:'6900000000',demo:1,r:1,done:1,t:Date.now(),i:N-1,v:'end'};const w=[1,0,1,2,129,[0,1],[0,1],[0,0],null,[1,0],0,0,1,1,2,0,0,1,0,1];S.A=w.map((x,i)=>{if(!x&&x!==0)return{k:1};const s=B[i].s,o=s===1?x[0]:x,p=s===1||s===2?S.R[i].indexOf(o):o;return s===1?{o:p,u:x[1]}:{o:p}});draw()}
+ else if(d.a==='back'){S.d=null;if(S.i===0)S.v='start';else S.i--;draw()}
+ else if(d.a==='again'){S={ad:S.ad,adOk:S.adOk,c:S.c,id:S.id,demo:S.demo,r:(S.r||1)+1,i:5,A:S.A.map((r,i)=>i<5?r:null),v:'q',...deal()};build();draw()}});
+const make=n=>{const a=adm(),P=parse(a.txt);a.seed=n;a.pk=null;a.G=P.L.length<3?null:group(P.L,seps(a.sep),n);
+ a.msg=P.L.length<3?'ต้องมีรหัสผลที่ถูกต้องอย่างน้อย 3 คน':`อ่านได้ ${P.L.length} คน จัดได้ ${a.G.length} ทีม`+(P.dup?` · ส่งซ้ำ ${P.dup}`:'')+(P.oth?` · ข้ามรหัสของวิชาอื่น ${P.oth}`:'');if(P.bad.length)a.msg+=` · รหัสผลไม่ถูกต้อง: ${P.bad.join(', ')}`;
+ if(a.G&&seps(a.sep).some(([x,y])=>a.G.some(g=>g.includes(x)&&g.includes(y))))a.msg+=' · แยกตามที่ระบุได้ไม่ครบ';draw(0)};
+const unlock=async()=>{let ok=0;const e=$('er');e.textContent='กำลังตรวจ...';try{ok=await pass($('pw').value)}catch(x){e.textContent='เบราว์เซอร์นี้ตรวจรหัสผ่านไม่ได้ ลองเปิดด้วย Chrome หรือ Safari';return}if(ok){S.adOk=1;S.v='adm';draw()}else e.textContent='รหัสผ่านไม่ถูกต้อง'};
+$('v').addEventListener('keydown',e=>{if(e.key==='Enter'){if(e.target.id==='pw')unlock();else if(e.target.id==='sid')document.querySelector('[data-a=go]').click()}});
+$('v').addEventListener('input',e=>{const k={ax:'txt',as:'sep',at:'term'}[e.target.id];if(k)adm()[k]=e.target.value});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1).toLowerCase();if(CO[h]&&S.c!==h){S.ad=null;enter(h);draw()}});
+const hot=window.claude?.hot,boot=d=>{if(d&&Array.isArray(d.A)&&d.A.length===N&&CO[d.c]&&d.V&&d.R){setC(d.c);S=d;build()}else{const h=location.hash.slice(1).toLowerCase();if(CO[h])enter(h)}draw(0)};
+hot?.snapshot?.(()=>S);hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>
